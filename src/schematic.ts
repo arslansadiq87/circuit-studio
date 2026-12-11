@@ -28,6 +28,8 @@ export function generateCircuitDiagram(project:Project,options:DiagramOptions={}
   if(!pins.has(a)||!pins.has(b)){issues.push(`Connection ${wire.label||wire.id} references a missing pin.`);continue}
   parents.set(find(a),find(b));valid.push(wire);
  }
+ // Pins that share a net inside one component are one conductor: a breadboard's five-hole strips and rail segments
+ for(const component of project.components){const first=new Map<string,string>();for(const pin of component.pins){if(!pin.net)continue;const key=diagramPinKey(component.id,pin.id),seen=first.get(pin.net);if(seen)parents.set(find(key),find(seen));else first.set(pin.net,key)}}
  const groups=new Map<string,{ports:Set<string>;wireIds:string[];labels:string[];color:string}>();
  for(const wire of valid){const a=diagramPinKey(wire.from.componentId,wire.from.pinId),b=diagramPinKey(wire.to.componentId,wire.to.pinId),key=find(a),group=groups.get(key)??{ports:new Set<string>(),wireIds:[],labels:[],color:wire.color};group.ports.add(a);group.ports.add(b);group.wireIds.push(wire.id);if(wire.label&&!/^(New signal|Wire\s*\d*|Connection\s*\d*)$/i.test(wire.label))group.labels.push(wire.label);groups.set(key,group)}
  const connected=new Set([...groups.values()].flatMap(g=>[...g.ports]));

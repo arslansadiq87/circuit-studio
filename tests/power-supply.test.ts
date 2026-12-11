@@ -1,7 +1,7 @@
 import {describe,it,expect} from 'vitest';
-import {initialProject,normalizeProjectNames,ComponentSchema} from '../src/model';
+import {demoProject,normalizeProjectNames,ComponentSchema} from '../src/model';
 import {supplyVoltage,supplyVoltagePatch} from '../src/powerSupply';
-const supply=initialProject.components.find(c=>c.modelId==='external-5v-supply')!;
+const supply=demoProject.components.find(c=>c.modelId==='external-5v-supply')!;
 describe('variable power supply',()=>{
  it('updates voltage and positive terminal together, preserving contacts',()=>{
   for(const voltage of [0,.125,3.3,12,24,1000]){
@@ -15,8 +15,8 @@ describe('variable power supply',()=>{
  it('rejects invalid voltages',()=>{for(const voltage of [-1,Infinity,NaN])expect(()=>supplyVoltagePatch(supply,voltage)).toThrow()});
  it('upgrades old fixed supplies without losing a configured voltage or wires',()=>{
   const old={...supply,name:'Regulated 5V bench supply',outputVoltage:undefined,pins:supply.pins.map(p=>p.id==='OUT+'?{...p,voltage:12}:p)};
-  const p=normalizeProjectNames({...initialProject,components:[old]});
+  const p=normalizeProjectNames({...demoProject,components:[old]});
   expect(p.components[0].name).toBe('Power Supply');expect(supplyVoltage(p.components[0])).toBe(12);
-  expect(p.wires).toEqual(initialProject.wires);expect(normalizeProjectNames(p)).toBe(p);
+  expect(p.wires).toEqual(demoProject.wires);expect(normalizeProjectNames(p)).toBe(p);
  });
 });

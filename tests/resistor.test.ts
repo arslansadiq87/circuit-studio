@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {RESISTOR_COMPONENT,initialProject,normalizeProjectNames,ProjectSchema,ComponentSchema,type Component} from '../src/model';
+import {RESISTOR_COMPONENT,demoProject,normalizeProjectNames,ProjectSchema,ComponentSchema,type Component} from '../src/model';
 describe('STEP resistor replacement',()=>{
  it('retains arbitrary finite nonnegative resistance per instance and rejects invalid files',()=>{
   for(const resistanceOhms of [0,0.000001,4.7,4700,1.234e12]){
@@ -18,7 +18,7 @@ describe('STEP resistor replacement',()=>{
  });
  it('upgrades four-pin placeholders and preserves every wire by physical side',()=>{
   const old:Component={id:'r1',modelId:'resistor',name:'Axial resistor',position:[3,4,5],rotation:[0,90,30],pins:['P0','P1','P2','P3'].map((id,index)=>({id,label:String(index+1),side:index<2?'left':'right',index:index%2})),geometry:{kind:'procedural-pcb'}};
-  const project={...initialProject,components:[...initialProject.components,old],wires:old.pins.map(p=>({...initialProject.wires[0],id:p.id,from:{componentId:old.id,pinId:p.id}}))};
+  const project={...demoProject,components:[...demoProject.components,old],wires:old.pins.map(p=>({...demoProject.wires[0],id:p.id,from:{componentId:old.id,pinId:p.id}}))};
   const result=normalizeProjectNames(project),r=result.components.at(-1)!;
   expect(r.position).toEqual(old.position);expect(r.rotation).toEqual(old.rotation);
   expect(r.pins).toHaveLength(2);expect(r.geometry?.kind).toBe('model');

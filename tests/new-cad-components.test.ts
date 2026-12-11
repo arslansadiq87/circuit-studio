@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import 'fake-indexeddb/auto';
-import {ComponentSchema,DVR8825_COMPONENT,STEPPER_24BYJ_48_COMPONENT,SONOFF_CAM_S3W_COMPONENT,LDR_COMPONENT,initialProject,normalizeProjectNames} from '../src/model';
+import {ComponentSchema,DVR8825_COMPONENT,STEPPER_24BYJ_48_COMPONENT,SONOFF_CAM_S3W_COMPONENT,LDR_COMPONENT,demoProject,normalizeProjectNames} from '../src/model';
 import {useEditor} from '../src/store';
 import {makeWireCurve,worldPin,worldPinDirection,worldPinWireEntry} from '../src/geometry';
 import * as THREE from 'three';
@@ -16,7 +16,7 @@ describe('new STEP components',()=>{
  it('routes existing stepper wires outward without an automatic tower',()=>{
   const pin=STEPPER_24BYJ_48_COMPONENT.pins[0],motor={...STEPPER_24BYJ_48_COMPONENT,position:[0,0,0] as [number,number,number]};
   const old={...motor,pins:motor.pins.map(p=>({...p,exitDirection:[0,1,0] as [number,number,number]}))};
-  const upgraded=normalizeProjectNames({...initialProject,components:[old],wires:[]}).components[0];
+  const upgraded=normalizeProjectNames({...demoProject,components:[old],wires:[]}).components[0];
   expect(upgraded.pins.every(p=>p.exitDirection?.[1]===-1)).toBe(true);
   expect(worldPinDirection(old.pins[0],old).y).toBe(-1);
   for(const routeMode of ['auto','straight','manual','orthogonal'] as const){
@@ -48,8 +48,8 @@ describe('new STEP components',()=>{
  });
  it('moves saved driver wires from header tips to the PCB without changing pin IDs',()=>{
   const old={...DVR8825_COMPONENT,id:'old-driver',pins:DVR8825_COMPONENT.pins.map(p=>({...p,localPosition:[p.localPosition![0],p.localPosition![1],.000039] as [number,number,number],exitDirection:[0,0,-1] as [number,number,number]}))};
-  const wire={...initialProject.wires[0],id:'driver-wire',from:{componentId:'old-driver',pinId:'J1-1'}};
-  const project=normalizeProjectNames({...initialProject,components:[old,...initialProject.components],wires:[wire]});
+  const wire={...demoProject.wires[0],id:'driver-wire',from:{componentId:'old-driver',pinId:'J1-1'}};
+  const project=normalizeProjectNames({...demoProject,components:[old,...demoProject.components],wires:[wire]});
   expect(project.components[0].pins[0].localPosition?.[2]).toBe(9.84);
   expect(project.components[0].pins[0].exitDirection).toEqual([0,0,1]);
   expect(project.wires[0].from).toEqual({componentId:'old-driver',pinId:'J1-1'});
@@ -58,12 +58,12 @@ describe('new STEP components',()=>{
   for(const part of [LDR_COMPONENT,STEPPER_24BYJ_48_COMPONENT,DVR8825_COMPONENT,SONOFF_CAM_S3W_COMPONENT]){
    expect(part.geometry?.materialCount).toBeGreaterThan(0);
    const old={...part,id:`old-${part.id}`,position:[3,4,5] as [number,number,number],geometry:{...part.geometry!,modelUrl:`/models/${part.modelId}.glb`}};
-   const updated=normalizeProjectNames({...initialProject,components:[old]}).components[0];
+   const updated=normalizeProjectNames({...demoProject,components:[old]}).components[0];
    expect(updated.geometry?.modelUrl).toBe(part.geometry?.modelUrl);
    expect(updated.position).toEqual([3,4,5]);
    expect(updated.pins).toEqual(part.pins);
   }
   const previousDriver={...DVR8825_COMPONENT,geometry:{...DVR8825_COMPONENT.geometry!,modelUrl:'/models/dvr8825.glb?v=colors-1'}};
-  expect(normalizeProjectNames({...initialProject,components:[previousDriver]}).components[0].geometry?.modelUrl).toBe(DVR8825_COMPONENT.geometry?.modelUrl);
+  expect(normalizeProjectNames({...demoProject,components:[previousDriver]}).components[0].geometry?.modelUrl).toBe(DVR8825_COMPONENT.geometry?.modelUrl);
  });
 });

@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import {describe,it,expect} from 'vitest';
-import {initialProject,type Component} from '../src/model';
+import {demoProject,type Component} from '../src/model';
 import {placeComponent} from '../src/placement';
 import {useEditor} from '../src/store';
 
@@ -11,15 +11,15 @@ function separated(a:Component,b:Component){
 
 describe('automatic component placement',()=>{
  it('finds space around the existing circuit without moving its components',()=>{
-  const existing=structuredClone(initialProject.components);
+  const existing=structuredClone(demoProject.components);
   const incoming:Component={...existing[0],id:'new-board',position:[0,55,0]};
   const placed=placeComponent(existing,incoming);
   expect(placed.position[2]).toBe(0);
-  expect(existing).toEqual(initialProject.components);
+  expect(existing).toEqual(demoProject.components);
   expect(existing.every(c=>separated(c,placed))).toBe(true);
  });
  it('keeps repeated additions apart across the library paths',()=>{
-  useEditor.getState().loadProject({...initialProject,components:[],wires:[]});
+  useEditor.getState().loadProject({...demoProject,components:[],wires:[]});
   for(const model of ['ic-sop','ic-sop','generic-pcb','resistor','esp32-c3-zero'])useEditor.getState().addComponent(model);
   const parts=useEditor.getState().project.components;
   expect(parts).toHaveLength(5);

@@ -29,6 +29,11 @@ describe('breadboard strips join their holes',()=>{
   const split=project([wire('w1',['psu','OUT+'],['bb',left[0].id]),wire('w2',['r1',r1Pin],['bb',right.id])]);
   expect(netOf(split,'psu','OUT+')).not.toBe(netOf(split,'r1',r1Pin));
  });
+ it('never joins the same strip on two different breadboards',()=>{
+  const second:Component={...structuredClone(BREADBOARD_COMPONENT),id:'bb2'};
+  const p:Project={...initialProject,components:[supply,board,second,r1],wires:[wire('w1',['psu','OUT+'],['bb','A10']),wire('w2',['r1',r1Pin],['bb2','C10'])]};
+  expect(netOf(p,'psu','OUT+')).not.toBe(netOf(p,'r1',r1Pin));
+ });
  it('reports a supply shorted to ground through one strip',()=>{
   const p=project([wire('w1',['psu','OUT+'],['bb','A5']),wire('w2',['psu','GND'],['bb','E5'])]);
   expect(generateCircuitDiagram(p).issues.some(i=>/both supply and ground/.test(i))).toBe(true);

@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import {strict as assert} from 'node:assert';
 import fs from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
+import {loadDemoProject} from './e2e-fixtures.mjs';
 
 const sampleFrames=[10.9,11.2,11.3,11.7,16.5,16.8,17.7,18.5].map(time=>Math.round(time*30));
 const frameTimes=sampleFrames.map(frame=>frame/30);
@@ -15,7 +16,7 @@ let threeUrl;
 page.on('request',request=>{if(request.url().includes('/three.js'))threeUrl=request.url()});
 
 try{
- await page.goto('http://localhost:5173/');
+ await page.goto('http://localhost:5173/');await loadDemoProject(page);
  await page.waitForFunction(()=>{let found=false;window.__circuitExportState?.scene.traverse(o=>{if(o.userData.cadVisual)found=true});return found});
  const result=await page.evaluate(async ({times,threeUrl})=>{
   const {useEditor}=await import('/src/store.ts');

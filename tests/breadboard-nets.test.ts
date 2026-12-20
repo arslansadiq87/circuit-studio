@@ -22,7 +22,7 @@ describe('breadboard strips join their holes',()=>{
   expect(netOf(p,'psu','OUT+')).not.toBe(netOf(p,'psu','GND'));
  });
  it('connects holes along one rail segment but not across the split',()=>{
-  const left=board.pins.filter(p=>p.net==='TOP+-L'),right=board.pins.find(p=>p.net==='TOP+-R')!;
+  const left=board.pins.filter(p=>p.net?.startsWith('TOP+-L-1')),right=board.pins.find(p=>p.net?.startsWith('TOP+-R-1'))!;
   expect(left.length).toBeGreaterThan(1);
   const joined=project([wire('w1',['psu','OUT+'],['bb',left[0].id]),wire('w2',['r1',r1Pin],['bb',left[left.length-1].id])]);
   expect(netOf(joined,'psu','OUT+')).toBe(netOf(joined,'r1',r1Pin));

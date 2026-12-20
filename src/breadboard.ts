@@ -22,7 +22,7 @@ function makeLayout(size: BreadboardSize) {
    const opening: [number, number, number] = [(column - (count + 1) / 2) * pitch, y, top];
    pins.push({id, label: rail ? name + ' ' + column : id, index: column - 1, physicalPosition: column,
     side: 'top', electrical: 'passive', localPosition: opening, exitDirection: [0, 0, 1],
-    net: rail ? name + '-' + section : (name <= 'E' ? 'AE-' : 'FJ-') + column,
+    net: rail ? `${name}-${section}-${Math.floor((column - (section === 'L' ? 3 : 33)) / 6) + 1}` : (name <= 'E' ? 'AE-' : 'FJ-') + column,
     group: rail ? 'split-power-rail' : 'terminal-strip',
     wireEntry: {entryPosition: opening, insertionDirection: [0, 0, -1], insertionDepth: 1.2,
      approachLength: 3, clearanceDirection: [0, 0, 1], clearanceOffset: .2}});

@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {animatedWireIds,wireAnimationProgress,wireAnimationDuration,type WireAnimationSession} from '../src/wireAnimation';
-import {initialProject} from '../src/model';
+import {demoProject} from '../src/model';
 describe('source-to-destination wire playback',()=>{
  const session:WireAnimationSession={mode:'all',ids:['a','b','c'],startedAt:100,durationMs:1000};
  it('reveals all wires together from zero to one',()=>{
@@ -20,7 +20,7 @@ describe('source-to-destination wire playback',()=>{
   expect(wireAnimationDuration(s)).toBe(3000);
  });
  it('animates only visible, valid connections in table order without editing the project',()=>{
-  const p=structuredClone(initialProject);p.wires[1].visible=false;p.wires[2].from.pinId='missing';const before=JSON.stringify(p);
+  const p=structuredClone(demoProject);p.wires[1].visible=false;p.wires[2].from.pinId='missing';const before=JSON.stringify(p);
   expect(animatedWireIds(p)).toEqual([p.wires[0].id,p.wires[3].id,p.wires[4].id]);expect(JSON.stringify(p)).toBe(before);
  });
 });

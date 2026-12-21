@@ -5,7 +5,8 @@ import type {Component} from './model';
 import {acquireModel,builtInModel,capTextures,noRaycast,type Lod} from './modelCache';
 import {fitModelScale} from './geometry';
 import {useGraphics} from './graphics';
-export const exportPreparers=new Set<(detail:Lod)=>Promise<void>>();
+import {exportPreparers} from './modelExports';
+export {exportPreparers} from './modelExports';
 const driverPinXs=Array.from({length:8},(_,i)=>-8.89+i*2.54);
 function trimTriangles(mesh:THREE.Mesh,removePoint:(point:THREE.Vector3)=>boolean){
  const source=mesh.geometry,index=source.getIndex(),positions=source.getAttribute('position');

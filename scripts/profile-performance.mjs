@@ -4,6 +4,7 @@ import os from 'node:os';
 const label=process.argv[2]??'current';
 if(label==='baseline'){try{await fs.access('artifacts/performance-baseline.json');throw new Error('The pre-optimization baseline is archived. Use a different label for current measurements.')}catch(error){if(error.code!=='ENOENT')throw error}}
 const hardware=process.argv.includes('--hardware');
+const baseUrl=process.env.CIRCUIT_BASE_URL??'http://localhost:5173/';
 const browser=await chromium.launch({headless:true,...hardware?{channel:'chrome'}:{},args:hardware?['--enable-webgl','--enable-gpu','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=d3d11']:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
 const page=await browser.newPage({viewport:{width:1920,height:1080}});
 page.setDefaultTimeout(120000);page.setDefaultNavigationTimeout(120000);
@@ -18,10 +19,13 @@ page.on('requestfailed',r=>console.log('request failed:',r.url()));
 await page.route('**/*potsdamer_platz*',route=>route.fulfill({contentType:'application/octet-stream',body:Buffer.concat([Buffer.from('#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 1 +X 1\n'),Buffer.from([128,128,128,129])])}));
 await page.addInitScript(()=>{window.__reactCommits=0;const renderers=new Map();window.__REACT_DEVTOOLS_GLOBAL_HOOK__={supportsFiber:true,renderers,inject:r=>{const id=renderers.size+1;renderers.set(id,r);return id},onCommitFiberRoot:()=>window.__reactCommits++,onCommitFiberUnmount:()=>{}}});
 try{
- await page.goto('http://localhost:5173/',{waitUntil:'domcontentloaded'});
+ const navigationStarted=Date.now();
+ await page.goto(baseUrl,{waitUntil:'domcontentloaded'});
  console.log('page loaded');
  await page.waitForFunction(()=>window.__circuitExportState);
  console.log('viewport mounted');
+ const initialLoad=await page.evaluate(()=>{const nav=performance.getEntriesByType('navigation')[0];const resources=performance.getEntriesByType('resource').filter(e=>e.initiatorType==='script'||/\.js(?:\?|$)/.test(e.name));return {domContentLoadedMs:nav?.domContentLoadedEventEnd??null,loadEventMs:nav?.loadEventEnd??null,resourceCount:resources.length,resourceEncodedBytes:resources.reduce((n,e)=>n+(e.encodedBodySize||0),0),resourceDecodedBytes:resources.reduce((n,e)=>n+(e.decodedBodySize||0),0),resourceTransferBytes:resources.reduce((n,e)=>n+(e.transferSize||0),0)}});
+ await page.evaluate(()=>import('/src/RuntimeModel.tsx'));
  if(process.argv.includes('--full-canvas')){await page.addStyleTag({content:'.canvas-wrap{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:100}'});await page.waitForFunction(()=>{const c=window.__circuitExportState.renderer.domElement;return c.width===1920&&c.height===1080})}
  await page.evaluate(async modules=>{
   const {GLTFLoader}=await import(modules.stdlib);
@@ -59,7 +63,7 @@ try{
  await page.evaluate(()=>{const {scene,camera}=window.__circuitExportState;const root=scene.__r3f?.root.getState();camera.position.set(0,115,144);root?.controls?.target.set(0,0,0);camera.lookAt(0,0,0);root?.controls?.update();root?.invalidate()});
  await page.waitForTimeout(800);await page.screenshot({path:`artifacts/sprint36-${label}.png`});
  const glb=await fs.readFile('public/models/yd-esp32-s3-v34.glb');const json=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString());
- const source=await fs.stat('Custom Components/YD-ESP32-S3 v34.step');
- const result={label,date:new Date().toISOString(),environment:{os:`${os.platform()} ${os.release()}`,cpu:os.cpus()[0].model,logicalCores:os.cpus().length,ram:os.totalmem(),chromium:browser.version(),viewport:[1920,1080],mode:hardware?'installed Chrome, ANGLE D3D11 requested; Vite development, React StrictMode':'headless ANGLE SwiftShader software WebGL; Vite development, React StrictMode'},sourceBytes:source.size,masterGlbBytes:glb.length,masterMeshes:json.meshes.length,masterMaterials:json.materials.length,masterTextures:json.textures?.length??0,loadToMountedMs:loadMs,setup,idle,orbit,errors};
+ let sourceBytes=null;try{sourceBytes=(await fs.stat('Custom Components/YD-ESP32-S3 v34.step')).size}catch(error){if(error.code!=='ENOENT')throw error}
+ const result={label,date:new Date().toISOString(),environment:{os:`${os.platform()} ${os.release()}`,cpu:os.cpus()[0].model,logicalCores:os.cpus().length,ram:os.totalmem(),chromium:browser.version(),viewport:[1920,1080],mode:hardware?'installed Chrome, ANGLE D3D11 requested; Vite development, React StrictMode':'headless ANGLE SwiftShader software WebGL; Vite development, React StrictMode'},navigation:{elapsedToViewportMountedMs:Date.now()-navigationStarted,...initialLoad},sourceBytes,masterGlbBytes:glb.length,masterMeshes:json.meshes.length,masterMaterials:json.materials.length,masterTextures:json.textures?.length??0,loadToMountedMs:loadMs,setup,idle,orbit,errors};
  await fs.writeFile(`artifacts/performance-${label}.json`,JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));
 }finally{await browser.close()}

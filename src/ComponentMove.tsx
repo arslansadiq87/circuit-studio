@@ -6,7 +6,7 @@ import type {Component} from './model';
 import {useEditor} from './store';
 import {useGraphics} from './graphics';
 import {useWireAnimation} from './wireAnimation';
-import {noRaycast} from './modelCache';
+import {noRaycast} from './noRaycast';
 
 type Drag={pointerId:number;plane:THREE.Plane;start:THREE.Vector3;position:[number,number,number];client:[number,number];pending?:[number,number,number];frame?:number;controlsEnabled:boolean;release:()=>void};
 export function ComponentMoveProxy({component}:{component:Component}){

@@ -2,15 +2,12 @@ import * as THREE from 'three';
 import type {Component,Wire} from './model';
 import {makeWireCurve,worldPin,worldPinDirection,worldPinWireEntry} from './geometry';
 import {cleanEndpoints,cleanRoutePoints} from './cleanRouting';
+export {routingGeometryKey} from './routingKey';
 
 type Path={wire:Wire;points:THREE.Vector3[];start:THREE.Vector3;end:THREE.Vector3;accessPin?:Wire['from'];joinPoint?:THREE.Vector3};
+type SegmentGrid={bounds:{min:[number,number,number];max:[number,number,number]};cells:Map<string,number[]>};
+const segmentGrids=new WeakMap<Path,SegmentGrid>();
 const samePin=(a:Wire['from'],b:Wire['from'])=>a.componentId===b.componentId&&a.pinId===b.pinId;
-
-/** Only physical changes invalidate routing; labels and electrical metadata do not. */
-export function routingGeometryKey(components:Component[],wires?:Wire[]):string{
- const connected=wires?new Set(wires.flatMap(w=>[w.from.componentId,w.to.componentId])):undefined;
- return JSON.stringify(components.filter(c=>!connected||connected.has(c.id)).map(c=>[c.id,c.modelId,c.visible,c.position,c.rotation,c.dimensions,c.pins.map(p=>[p.id,p.side,p.index,p.localPosition,p.orientation,p.exitDirection,p.wireEntry])]));
-}
 
 function pathFor(wire:Wire,components:Component[]):Path|undefined{
  const source=components.find(c=>c.id===wire.from.componentId),target=components.find(c=>c.id===wire.to.componentId);
@@ -39,6 +36,12 @@ function segmentDistanceSquared(a:THREE.Vector3,b:THREE.Vector3,c:THREE.Vector3,
 }
 
 export function pathsOverlap(a:Path,b:Path):boolean{
+ const radius=Math.max(.38,a.wire.diameter*.32)+Math.max(.38,b.wire.diameter*.32)+.25,limit=radius*radius;
+ const bounds=(path:Path):SegmentGrid=>{let grid=segmentGrids.get(path);if(grid)return grid;const min:[number,number,number]=[Infinity,Infinity,Infinity],max:[number,number,number]=[-Infinity,-Infinity,-Infinity];for(const p of path.points)for(let axis=0;axis<3;axis++){min[axis]=Math.min(min[axis],p.getComponent(axis));max[axis]=Math.max(max[axis],p.getComponent(axis))}const cells=new Map<string,number[]>(),cell=(n:number)=>Math.floor(n/2),key=(x:number,y:number,z:number)=>`${x},${y},${z}`;for(let j=1;j<path.points.length;j++){const p=path.points[j-1],q=path.points[j];for(let x=cell(Math.min(p.x,q.x));x<=cell(Math.max(p.x,q.x));x++)for(let y=cell(Math.min(p.y,q.y));y<=cell(Math.max(p.y,q.y));y++)for(let z=cell(Math.min(p.z,q.z));z<=cell(Math.max(p.z,q.z));z++){const id=key(x,y,z),list=cells.get(id)??[];list.push(j);cells.set(id,list)}}grid={bounds:{min,max},cells};segmentGrids.set(path,grid);return grid};
+ const aGrid=bounds(a),bGrid=bounds(b),aBounds=aGrid.bounds,bBounds=bGrid.bounds;
+ // Most routes occupy different circuit regions. Reject disjoint path bounds
+ // before the detailed segment-pair checks, which otherwise scale quadratically.
+ if(aBounds.max[0]<bBounds.min[0]-radius||bBounds.max[0]<aBounds.min[0]-radius||aBounds.max[1]<bBounds.min[1]-radius||bBounds.max[1]<aBounds.min[1]-radius||aBounds.max[2]<bBounds.min[2]-radius||bBounds.max[2]<aBounds.min[2]-radius)return false;
  const shared:THREE.Vector3[]=[];
  const endpointPoint=(path:Path,at:'from'|'to')=>path.wire.routingJunction?.at===at?new THREE.Vector3(...path.wire.routingJunction.position):at==='from'?path.start:path.end;
  for(const at of ['from','to'] as const){const endpoint=a.wire[at],point=endpointPoint(a,at);
@@ -48,8 +51,19 @@ export function pathsOverlap(a:Path,b:Path):boolean{
  if(a.wire.routingJunction&&b.wire.routingJunction&&a.wire.routingJunction.wireId===b.wire.routingJunction.wireId){
   const point=new THREE.Vector3(...a.wire.routingJunction.position);if(point.distanceTo(new THREE.Vector3(...b.wire.routingJunction.position))<.01)joins.push(point);
  }
- const radius=Math.max(.38,a.wire.diameter*.32)+Math.max(.38,b.wire.diameter*.32)+.25,limit=radius*radius;
- for(let i=1;i<a.points.length;i++)for(let j=1;j<b.points.length;j++){
+ // Candidate segment pairs come from a cached 3D spatial hash. Expanding the
+ // query bounds by the collision radius includes every pair within range.
+ const cell=(n:number)=>Math.floor(n/2),key=(x:number,y:number,z:number)=>`${x},${y},${z}`;
+ const pairs=new Set<number>();
+ for(let i=1;i<a.points.length;i++){
+  const p=a.points[i-1],q=a.points[i];
+  for(let x=cell(Math.min(p.x,q.x)-radius);x<=cell(Math.max(p.x,q.x)+radius);x++)
+   for(let y=cell(Math.min(p.y,q.y)-radius);y<=cell(Math.max(p.y,q.y)+radius);y++)
+    for(let z=cell(Math.min(p.z,q.z)-radius);z<=cell(Math.max(p.z,q.z)+radius);z++)
+     for(const j of bGrid.cells.get(key(x,y,z))??[])pairs.add(i*b.points.length+j);
+ }
+ for(const encoded of pairs){
+  const i=Math.floor(encoded/b.points.length),j=encoded%b.points.length;
   const a0=a.points[i-1],a1=a.points[i],b0=b.points[j-1],b1=b.points[j];
   if(joins.some(point=>a0.distanceTo(point)<2&&a1.distanceTo(point)<2&&b0.distanceTo(point)<2&&b1.distanceTo(point)<2))continue;
   if(shared.some(point=>a0.distanceTo(point)<12&&a1.distanceTo(point)<12&&b0.distanceTo(point)<12&&b1.distanceTo(point)<12))continue;

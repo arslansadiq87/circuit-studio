@@ -3,7 +3,7 @@ import {Output,BufferTarget,StreamTarget,Mp4OutputFormat,WebMOutputFormat,Canvas
 import {Zip,ZipPassThrough} from 'fflate';
 import type {Project} from './model';
 import {useGraphics} from './graphics';
-import {exportPreparers} from './RuntimeModel';
+import {prepareExportModels} from './modelExports';
 import {analyzeCircuit,backgroundSolidColor,backgroundStops,buildSequence,cameraFor,evaluatePresentationAt,videoFilename,type Sequence,type VideoSettings} from './cinematic';
 import {wireDrawCount} from './wireAnimation';
 export type Progress={stage:string;frame:number;total:number;percent:number};
@@ -226,7 +226,7 @@ export class CinematicRenderer{
 }
 export async function prepareCinematic(project:Project,settings:VideoSettings,selected:string[]){
  const previous=useGraphics.getState().exporting;useGraphics.getState().setExporting(true);
- try{await Promise.all([...exportPreparers].map(fn=>fn('medium')));await nextPaint();return new CinematicRenderer(project,{...settings,width:1280},selected)}finally{useGraphics.getState().setExporting(previous)}
+ try{await prepareExportModels('medium');await nextPaint();return new CinematicRenderer(project,{...settings,width:1280},selected)}finally{useGraphics.getState().setExporting(previous)}
 }
 export async function validateVideo(blob:Blob){
  const url=URL.createObjectURL(blob),video=document.createElement('video');video.preload='auto';video.muted=true;
@@ -242,7 +242,7 @@ export async function exportCinematic(project:Project,settings:VideoSettings,sel
   const caps=settings.format==='png'?null:await videoCapabilities(settings);
   if(caps&&!caps[settings.format as 'mp4'|'webm'])throw new Error(`${settings.format.toUpperCase()} encoding is unavailable at this resolution/FPS. Choose ${caps.webm?'WebM or ':''}PNG frame sequence in Video settings.`);
   canceled(signal);progress('Preparing original high-detail CAD');useGraphics.getState().setExporting(true);
-  await Promise.all([...exportPreparers].map(fn=>fn('high')));await nextPaint();canceled(signal);
+  await prepareExportModels('high');await nextPaint();canceled(signal);
   renderer=new CinematicRenderer(project,settings,selected);const sequence=renderer.sequence,total=Math.ceil(sequence.duration*settings.fps);if(!total)throw new Error('The video timeline is empty. Increase a duration.');
   const chunks:Uint8Array<ArrayBuffer>[]=[];let bytes=0,zip:Zip|undefined;
   if(settings.format==='png')zip=new Zip((err,data)=>{if(err)throw err;bytes+=data.byteLength;if(bytes>MAX_BUFFER)throw new Error('PNG ZIP exceeds the 512 MB download limit. Shorten the sequence.');chunks.push(new Uint8Array(data) as Uint8Array<ArrayBuffer>)});

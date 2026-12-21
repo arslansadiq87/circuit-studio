@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {ChevronDown} from 'lucide-react';
 import {useEditor} from './store';
 import {useNetSelection} from './wireAnimation';
-import {backgroundCss,backgroundSolidColor,backgroundStops,defaultVideoSettings,isHexColor,validSettings,videoPresets,videoFilename,VIDEO_BACKGROUND_PRESETS,type VideoSettings} from './cinematic';
+import {backgroundCss,backgroundSolidColor,backgroundStops,defaultVideoSettings,isHexColor,validSettings,videoPresets,videoFilename,VIDEO_BACKGROUND_PRESETS,type VideoSettings} from './videoSettings';
 import type {CinematicRenderer,Progress,VideoFile} from './videoExport';
 const storageKey='c3d-video-preset-v1';
 function loadSettings(value?:unknown){if(value!==undefined)return validSettings(value);try{return validSettings(JSON.parse(localStorage.getItem(storageKey)??'null'))}catch{return {...defaultVideoSettings}}}

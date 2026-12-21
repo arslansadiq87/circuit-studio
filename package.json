@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
-    "test:e2e": "node scripts/e2e-custom-component.mjs && node scripts/e2e-sot23.mjs && node scripts/e2e-screw-terminal.mjs && node scripts/e2e-performance.mjs && node scripts/e2e-auto-video.mjs && node scripts/e2e-video-stability.mjs",
+    "test:e2e": "node scripts/e2e-component-icons.mjs && node scripts/e2e-custom-component.mjs && node scripts/e2e-sot23.mjs && node scripts/e2e-screw-terminal.mjs && node scripts/e2e-performance.mjs && node scripts/e2e-auto-video.mjs && node scripts/e2e-video-stability.mjs",
     "test:e2e:relay": "node scripts/e2e-relay-module.mjs && node scripts/e2e-relay-family.mjs && node scripts/e2e-relay-properties.mjs",
     "test:e2e:performance": "node scripts/e2e-performance.mjs",
     "optimize:cad": "node scripts/optimize-cad.mjs",

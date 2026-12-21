@@ -64,22 +64,36 @@ function roundedPath(points:THREE.Vector3[],maxRadius=2.2):THREE.Curve<THREE.Vec
 function obstacleRoute(wire:Wire,a:THREE.Vector3,b:THREE.Vector3,components:Component[]):THREE.Curve<THREE.Vector3>|undefined{
  const source=components.find(c=>c.id===wire.from.componentId),target=components.find(c=>c.id===wire.to.componentId);
  if(!source||!target||source.id===target.id)return undefined;
- const margin=4+(wire.autoLane??0)*1.25,boxes=components.filter(c=>c.visible!==false).map(c=>({id:c.id,box:footprint(c,margin)})),sourceBox=boxes.find(c=>c.id===source.id)?.box,targetBox=boxes.find(c=>c.id===target.id)?.box;
+ const margin=4+(wire.autoLane??0)*1.25,allBoxes=components.filter(c=>c.visible!==false).map(c=>({id:c.id,box:footprint(c,margin)})),sourceBox=allBoxes.find(c=>c.id===source.id)?.box,targetBox=allBoxes.find(c=>c.id===target.id)?.box;
  if(!sourceBox||!targetBox)return undefined;
- const start=outsideContact(a,sourceBox),end=outsideContact(b,targetBox),nodes=[start,end,...boxes.flatMap(({box})=>[new THREE.Vector3(box.minX,box.minY,0),new THREE.Vector3(box.minX,box.maxY,0),new THREE.Vector3(box.maxX,box.minY,0),new THREE.Vector3(box.maxX,box.maxY,0)])];
- const distances=new Array<number>(nodes.length).fill(Infinity),previous=new Array<number>(nodes.length).fill(-1),visited=new Set<number>();distances[0]=0;
- for(let step=0;step<nodes.length;step++){
-  let current=-1;for(let i=0;i<nodes.length;i++)if(!visited.has(i)&&(current<0||distances[i]<distances[current]))current=i;
-  if(current<0||!Number.isFinite(distances[current])||current===1)break;visited.add(current);
-  for(let next=0;next<nodes.length;next++){
-   if(next===current||visited.has(next)||boxes.some(({box})=>crossesInterior(nodes[current],nodes[next],box)))continue;
-   const candidate=distances[current]+nodes[current].distanceTo(nodes[next]);if(candidate<distances[next]){distances[next]=candidate;previous[next]=current}
+ const start=outsideContact(a,sourceBox),end=outsideContact(b,targetBox);
+ const search=(boxes:typeof allBoxes):THREE.Vector3[]|undefined=>{
+  const nodes=[start,end,...boxes.flatMap(({box})=>[new THREE.Vector3(box.minX,box.minY,0),new THREE.Vector3(box.minX,box.maxY,0),new THREE.Vector3(box.maxX,box.minY,0),new THREE.Vector3(box.maxX,box.maxY,0)])];
+  const distances=new Array<number>(nodes.length).fill(Infinity),previous=new Array<number>(nodes.length).fill(-1),visited=new Set<number>();distances[0]=0;
+  for(let step=0;step<nodes.length;step++){
+   let current=-1;for(let i=0;i<nodes.length;i++)if(!visited.has(i)&&(current<0||distances[i]<distances[current]))current=i;
+   if(current<0||!Number.isFinite(distances[current])||current===1)break;visited.add(current);
+   for(let next=0;next<nodes.length;next++){
+    if(next===current||visited.has(next)||boxes.some(({box})=>crossesInterior(nodes[current],nodes[next],box)))continue;
+    const candidate=distances[current]+nodes[current].distanceTo(nodes[next]);if(candidate<distances[next]){distances[next]=candidate;previous[next]=current}
+   }
   }
- }
- if(!Number.isFinite(distances[1]))return undefined;
- const indices:number[]=[];for(let index=1;index>=0;index=previous[index]){indices.push(index);if(index===0)break}
- indices.reverse();const laneHeight=(wire.liftHeight??0)+(wire.autoLane??0)*AUTO_WIRE_SPACING_MM,routeHeight=Math.max(a.z,b.z)+Math.max(0,laneHeight);
- const middle=indices.map((index,i)=>new THREE.Vector3(nodes[index].x,nodes[index].y,i===0?a.z:i===indices.length-1?b.z:routeHeight));
+  if(!Number.isFinite(distances[1]))return undefined;
+  const indices:number[]=[];for(let index=1;index>=0;index=previous[index]){indices.push(index);if(index===0)break}
+  return indices.reverse().map((index,i)=>new THREE.Vector3(nodes[index].x,nodes[index].y,i===0?a.z:i===indices.length-1?b.z:Math.max(a.z,b.z)));
+ };
+ // Nearby components are the only obstacles a local route can touch. Keeping
+ // this graph local avoids an all-project visibility graph for every wire.
+ // If the local region is sealed, retry against the complete project so a
+ // route can still go around the barrier.
+ const expansion=Math.max(24,margin*4),minX=Math.min(a.x,b.x)-expansion,maxX=Math.max(a.x,b.x)+expansion,minY=Math.min(a.y,b.y)-expansion,maxY=Math.max(a.y,b.y)+expansion;
+ const local=allBoxes.filter(({box})=>box.maxX>=minX&&box.minX<=maxX&&box.maxY>=minY&&box.minY<=maxY);
+ const localRoute=search(local),localIds=new Set(local.map(box=>box.id)),outside=allBoxes.filter(box=>!localIds.has(box.id));
+ const localIsSafe=!!localRoute&&localRoute.slice(1).every((point,index)=>!outside.some(({box})=>crossesInterior(localRoute[index],point,box)));
+ const route=localIsSafe?localRoute:local.length<allBoxes.length?search(allBoxes):localRoute;
+ if(!route)return undefined;
+ const laneHeight=(wire.liftHeight??0)+(wire.autoLane??0)*AUTO_WIRE_SPACING_MM,routeHeight=Math.max(a.z,b.z)+Math.max(0,laneHeight);
+ const middle=route.map((point,index)=>index===0||index===route.length-1?point:new THREE.Vector3(point.x,point.y,routeHeight));
  return roundedPath([a,...middle,b]);
 }
 function overheadCleanRoute(wire:Wire,a:THREE.Vector3,b:THREE.Vector3,components:Component[]):THREE.Curve<THREE.Vector3>{

@@ -1,0 +1,44 @@
+name: Performance or video export issue
+description: Report slow interaction, rendering, memory, or video export behavior.
+title: "[Performance/Export]: "
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Application version or commit
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser/version, OS, CPU, GPU, and available memory if known
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Circuit and action
+      description: Include approximate component/wire count and exact interaction or export settings.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Expected and observed performance
+      description: Include timing, frame rate, memory use, error text, or export outcome where available.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+    validations:
+      required: true
+  - type: textarea
+    id: artifacts
+    attributes:
+      label: Export settings and evidence
+      description: Include resolution/FPS/format, logs, screenshots, or a sanitized project after submission. Remove private information.
+    validations:
+      required: false

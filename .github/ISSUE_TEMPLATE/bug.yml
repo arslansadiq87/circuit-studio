@@ -1,0 +1,65 @@
+name: Bug report
+description: Report behavior that does not work as expected.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include credentials, private data, or security vulnerability details. Use the private security reporting link for vulnerabilities."
+  - type: input
+    id: app_version
+    attributes:
+      label: Application version or commit
+      placeholder: "0.1.0, deployment date, or commit SHA"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: "Chrome 132, Firefox 133, or not applicable"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - ChromeOS
+        - iOS/iPadOS
+        - Android
+        - Other
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Include any visible error message.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. ...\n2. ...\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Screenshots, console output, or project file
+      description: Attach files after the issue is created. Sanitize project files and logs first; they may contain embedded custom models or other data.
+      render: text
+    validations:
+      required: false

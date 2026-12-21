@@ -1,0 +1,39 @@
+name: Feature request
+description: Propose a user-facing improvement.
+title: "[Feature]: "
+labels: [feature-request]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or user need
+      description: What are you trying to accomplish, and what is currently difficult?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the behavior that would address the need.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: input
+    id: environment
+    attributes:
+      label: Relevant browser, OS, or application version
+      placeholder: "Only needed if the request depends on a specific environment"
+    validations:
+      required: false
+  - type: textarea
+    id: visuals
+    attributes:
+      label: Screenshots or examples
+      description: Attach after the issue is created. Remove private or sensitive data.
+    validations:
+      required: false

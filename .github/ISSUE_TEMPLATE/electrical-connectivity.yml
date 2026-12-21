@@ -1,0 +1,44 @@
+name: Electrical connectivity or schematic issue
+description: Report a net, wire, pin, schematic, or short-circuit diagnosis problem.
+title: "[Connectivity]: "
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Application version or commit
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser/version and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: circuit
+    attributes:
+      label: Circuit and involved pins
+      description: List component IDs/names, pin IDs, breadboard holes or rails, and relevant wire endpoints.
+    validations:
+      required: true
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected and observed connectivity
+      description: Include expected nets, detected nets, or short-circuit messages.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+    validations:
+      required: true
+  - type: textarea
+    id: project
+    attributes:
+      label: Sanitized project file or schematic screenshot
+      description: Attach after submission. Inspect project files for embedded models or private information before sharing.
+    validations:
+      required: false

@@ -1,0 +1,51 @@
+name: Incorrect pin mapping or model geometry
+description: Report a mismatch in a component model, dimension, or physical pin location.
+title: "[Model/Pin]: "
+labels: [bug]
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component and exact variant
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: Application version or commit
+    validations:
+      required: true
+  - type: input
+    id: browser_os
+    attributes:
+      label: Browser/version and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What is wrong?
+      description: Describe the geometry or pin mismatch and its effect on placement or wires.
+    validations:
+      required: true
+  - type: textarea
+    id: pin_evidence
+    attributes:
+      label: Pin ID, expected contact, and measured coordinates
+      description: Give pin ID, coordinate axes and units, expected/observed values, and datasheet or CAD evidence.
+    validations:
+      required: true
+  - type: textarea
+    id: model_source
+    attributes:
+      label: Model source, author, and license
+      description: Include provenance and redistribution permission. Do not attach restricted CAD files.
+    validations:
+      required: false
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or sanitized project file
+      description: Attach after submission. Remove sensitive data and verify model redistribution rights first.
+    validations:
+      required: false

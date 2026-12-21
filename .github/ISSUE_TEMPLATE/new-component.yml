@@ -1,0 +1,59 @@
+name: New component request
+description: Request a component for the Parts Bin.
+title: "[Component]: "
+labels: [new-component-request]
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component name and variant
+      placeholder: "For example, a specific board, display, or sensor variant"
+    validations:
+      required: true
+  - type: input
+    id: manufacturer
+    attributes:
+      label: Manufacturer and part number
+    validations:
+      required: false
+  - type: input
+    id: source
+    attributes:
+      label: Datasheet or source model URL
+    validations:
+      required: true
+  - type: textarea
+    id: dimensions
+    attributes:
+      label: Physical dimensions
+      description: Provide width, length, height, units, and source page or drawing when known.
+    validations:
+      required: false
+  - type: textarea
+    id: pins
+    attributes:
+      label: Pin names and electrical functions
+      description: Include pin numbering, electrical roles, voltage levels, and datasheet references.
+    validations:
+      required: false
+  - type: textarea
+    id: model_rights
+    attributes:
+      label: Model license and redistribution permission
+      description: State the author, exact license, and evidence that the model can be modified and redistributed in this repository. Public availability alone is not permission.
+    validations:
+      required: true
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: Rights confirmation
+      options:
+        - label: I have provided the model's source and license/permission information, or clearly stated that no model file is being submitted.
+          required: true
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Images or files
+      description: Attach a datasheet excerpt or licensed model after submission. Do not upload confidential or unlicensed files.
+    validations:
+      required: false

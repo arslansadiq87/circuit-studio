@@ -1,0 +1,45 @@
+name: Accessibility issue
+description: Report an accessibility barrier or request an accessibility improvement.
+title: "[Accessibility]: "
+labels: [accessibility]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Application version or commit
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser/version and operating system
+    validations:
+      required: true
+  - type: input
+    id: assistive_tech
+    attributes:
+      label: Assistive technology and version
+      description: If applicable, include screen reader, voice input, switch device, magnification, or other tools.
+    validations:
+      required: false
+  - type: textarea
+    id: task
+    attributes:
+      label: Task and steps
+      description: Explain what you were trying to do and the exact steps taken.
+    validations:
+      required: true
+  - type: textarea
+    id: barrier
+    attributes:
+      label: Accessibility barrier and expected behavior
+      description: Describe what happened and what would make the task accessible.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots, recording, or additional context
+      description: Attach after submission, only after removing personal or sensitive information.
+    validations:
+      required: false

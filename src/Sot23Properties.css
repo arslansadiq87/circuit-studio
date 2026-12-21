@@ -1,0 +1,4 @@
+.sot23-pin-editor{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:9px 0;border-top:1px solid var(--line)}
+.sot23-pin-editor>strong{grid-column:1/-1;color:var(--amber);font:11px var(--mono)}
+.sot23-pin-editor label{display:grid;gap:4px;min-width:0}
+.sot23-pin-editor label span{color:var(--muted);font-size:10px}

@@ -13,14 +13,14 @@ const outputRoot='artifacts/sprint46-after';
 const browser=await chromium.launch({headless:true,channel:'chrome',args:['--enable-webgl','--enable-gpu','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=d3d11']});
 const page=await browser.newPage({viewport:{width:1920,height:1080}});
 page.setDefaultTimeout(120000);
-let threeUrl;
-page.on('request',request=>{if(request.url().includes('/three.js'))threeUrl=request.url()});
+let threeUrl,storeUrl;
+page.on('request',request=>{if(request.url().includes('/three.js'))threeUrl=request.url();if(request.url().includes('/src/store.ts'))storeUrl=request.url()});
 
 try{
- await page.goto(baseUrl);await loadDemoProject(page);
+ await page.goto(baseUrl);await loadDemoProject(page,storeUrl);
  await page.waitForFunction(()=>{let found=false;window.__circuitExportState?.scene.traverse(o=>{if(o.userData.cadVisual)found=true});return found});
  const result=await page.evaluate(async ({times,threeUrl})=>{
-  const {useEditor}=await import('/src/store.ts');
+  const {useEditor}=await import(window.__circuitStoreUrl??'/src/store.ts');
   const {CinematicRenderer}=await import('/src/videoExport.ts');
   const {defaultVideoSettings,evaluatePresentationAt}=await import('/src/cinematic.ts');
   const {exportPreparers}=await import('/src/RuntimeModel.tsx');

@@ -1,8 +1,24 @@
-# Circuit Studio 3D
+<div align="center">
 
-Circuit Studio is a browser-first editor for arranging, wiring and presenting 3D electronics components. The editor uses React, TypeScript, Three.js, React Three Fiber, Drei, Zustand and Zod.
+  <img src="https://raw.githubusercontent.com/arslansadiq87/circuit-studio/main/techpanda%20logo.png" alt="TechPanda Logo" width="150">
 
-See [Feature report and demo guide](docs/FEATURES_AND_DEMO_GUIDE.md) for the complete feature inventory, recording outline, vlog talking points, and public-demo accuracy notes.
+  <h1>Circuit Studio 3D</h1>
+
+  <p>
+    Create 3D electronics wiring diagrams, connect components,<br>
+    and generate animated wiring tutorials.
+  </p>
+
+  <p>
+    <a href="https://circuit.techpandalabs.com">
+      <img src="https://img.shields.io/badge/Launch-Circuit_Studio-2563EB?style=for-the-badge" alt="Launch Circuit Studio">
+    </a>
+    <a href="https://techpandalabs.com">
+      <img src="https://img.shields.io/badge/Explore-TechPanda_Labs-374151?style=for-the-badge" alt="Explore TechPanda Labs">
+    </a>
+  </p>
+
+</div>
 
 ## Run the editor
 

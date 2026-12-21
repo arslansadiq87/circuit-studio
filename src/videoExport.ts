@@ -20,10 +20,22 @@ function captionPalette(settings:VideoSettings){
  const light=settings.labels==='white'||settings.labels==='minimal'&&colors.reduce((n,c)=>n+luminance(c),0)/colors.length>.34&&settings.backgroundPresetId!=='green-screen';
  return light?{panel:'rgba(250,252,253,.98)',ink:'#15212b',secondary:'#435663',line:'#b8c6ce',surface:'#F5F8FA',surfaceTop:'#FFFFFF',frame:'#8396A4',edge:'#167C7A'}:{panel:'rgba(20,27,34,.98)',ink:'#f5f8fa',secondary:'#c1cdd3',line:'#54616b',surface:'#141C27',surfaceTop:'#202C3B',frame:'#52667B',edge:'#49D6D0'};
 }
-function cleanClone(object:THREE.Object3D){
- const clone=object.clone(true);const remove:THREE.Object3D[]=[];
- clone.traverse(o=>{if(o instanceof THREE.Mesh){const materials=Array.isArray(o.material)?o.material:[o.material];if(materials.every(m=>m.opacity===0||m.wireframe===true))remove.push(o)}});
- remove.forEach(o=>o.removeFromParent());return clone;
+// Troika's Text.clone() assigns an outline material array to its base-material
+// setter, which expects one Material. Snapshot the synced glyph mesh instead.
+// The original text's render hook supplies the per-text SDF uniforms.
+const isTroikaMaterial=(material:THREE.Material)=>!!(material as THREE.Material&{isTroikaTextMaterial?:boolean}).isTroikaTextMaterial;
+function cleanClone(object:THREE.Object3D):THREE.Object3D{
+ const materials=object instanceof THREE.Mesh?(Array.isArray(object.material)?object.material:[object.material]):[];
+ let clone:THREE.Object3D;
+ if(object instanceof THREE.Mesh&&materials.some(isTroikaMaterial)){
+  const mesh=new THREE.Mesh(object.geometry,object.material);THREE.Object3D.prototype.copy.call(mesh,object,false);
+  mesh.onBeforeRender=object.onBeforeRender.bind(object);mesh.castShadow=false;mesh.userData.videoText=true;clone=mesh;
+ }else clone=object.clone(false);
+ for(const child of object.children){
+  if(child instanceof THREE.Mesh&&(Array.isArray(child.material)?child.material:[child.material]).every(m=>m.opacity===0||m.wireframe===true))continue;
+  clone.add(cleanClone(child));
+ }
+ return clone;
 }
 export type CameraDiagnostic={shotId:string;kind:string;connectionId:string|null;position:[number,number,number];target:[number,number,number];fov:number;score:number|null;source:[number,number]|null;destination:[number,number]|null;routeBounds:{left:number;top:number;right:number;bottom:number}|null;clippingWarnings:string[];cameraTravel:number;overlay:{x:number;y:number;width:number;height:number}|null;overlayRouteHits:number|null};
 export class CinematicRenderer{
@@ -39,7 +51,7 @@ export class CinematicRenderer{
   const bounds=new Map<string,THREE.Box3>();
   try{
     const focusTintComponents=new Set(project.components.filter(component=>component.geometry?.kind!=='model').map(component=>component.id));
-    let shadowLightAdded=false;for(const child of source.scene.children){if(child.userData.componentId){const clone=cleanClone(child);const materials:THREE.MeshStandardMaterial[]=[];const copies=new Map<THREE.Material,THREE.Material>();clone.traverse(o=>{if(o instanceof THREE.Mesh){if(settings.groundShadows)o.castShadow=true;const copy=(m:THREE.Material)=>{if(!(m instanceof THREE.MeshStandardMaterial))return m;let result=copies.get(m);if(!result){result=m.clone();result.userData.videoOriginalEmission=m.emissive.getHex();result.userData.videoOriginalEmissionIntensity=m.emissiveIntensity;copies.set(m,result);materials.push(result as THREE.MeshStandardMaterial);this.materials.push(result)}return result};o.material=Array.isArray(o.material)?o.material.map(copy):copy(o.material)}});if(focusTintComponents.has(child.userData.componentId))this.componentMaterials.set(child.userData.componentId,materials);this.scene.add(clone);clone.updateWorldMatrix(true,true);bounds.set(child.userData.componentId,new THREE.Box3().setFromObject(clone))}else if(child instanceof THREE.Light){const light=child.clone();if(settings.groundShadows&&light instanceof THREE.DirectionalLight&&!shadowLightAdded){light.castShadow=true;light.shadow.mapSize.set(512,512);light.shadow.camera.left=-450;light.shadow.camera.right=450;light.shadow.camera.top=450;light.shadow.camera.bottom=-450;light.shadow.bias=-.0002;light.shadow.radius=5;shadowLightAdded=true}this.scene.add(light)}}
+    let shadowLightAdded=false;for(const child of source.scene.children){if(child.userData.componentId){const clone=cleanClone(child);const materials:THREE.MeshStandardMaterial[]=[];const copies=new Map<THREE.Material,THREE.Material>();clone.traverse(o=>{if(o instanceof THREE.Mesh){if(settings.groundShadows&&!o.userData.videoText)o.castShadow=true;const copy=(m:THREE.Material)=>{if(!(m instanceof THREE.MeshStandardMaterial)||isTroikaMaterial(m))return m;let result=copies.get(m);if(!result){result=m.clone();result.userData.videoOriginalEmission=m.emissive.getHex();result.userData.videoOriginalEmissionIntensity=m.emissiveIntensity;copies.set(m,result);materials.push(result as THREE.MeshStandardMaterial);this.materials.push(result)}return result};o.material=Array.isArray(o.material)?o.material.map(copy):copy(o.material)}});if(focusTintComponents.has(child.userData.componentId))this.componentMaterials.set(child.userData.componentId,materials);this.scene.add(clone);clone.updateWorldMatrix(true,true);bounds.set(child.userData.componentId,new THREE.Box3().setFromObject(clone))}else if(child instanceof THREE.Light){const light=child.clone();if(settings.groundShadows&&light instanceof THREE.DirectionalLight&&!shadowLightAdded){light.castShadow=true;light.shadow.mapSize.set(512,512);light.shadow.camera.left=-450;light.shadow.camera.right=450;light.shadow.camera.top=450;light.shadow.camera.bottom=-450;light.shadow.bias=-.0002;light.shadow.radius=5;shadowLightAdded=true}this.scene.add(light)}}
     this.fillLight=new THREE.HemisphereLight('#dce9f5','#26303b',settings.fillLightIntensity);this.fillLight.name='Video Presentation Fill';this.scene.add(this.fillLight);
     this.rimLight=new THREE.DirectionalLight('#d7e5f2',settings.rimLightIntensity);this.rimLight.name='Video Presentation Rim';this.rimLight.position.set(75,58,82);this.rimLight.target.position.set(0,0,0);this.scene.add(this.rimLight,this.rimLight.target);
     this.sequence=buildSequence(analyzeCircuit(project,settings,selected,bounds),settings);this.cameraDiagnostics=this.buildCameraDiagnostics();this.updateSettings(settings);

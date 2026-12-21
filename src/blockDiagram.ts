@@ -1,4 +1,5 @@
 import type {Component,Pin,Project} from './model';
+import {RELAY_MODULE_MODEL_ID} from './relayModule';
 import {diagramPinKey,generateCircuitDiagram,routeDiagram,type CircuitDiagram,type DiagramNet,type DiagramNode,type DiagramPort,type DiagramPoint} from './schematic';
 
 export type BlockRole='power'|'input'|'control'|'processing'|'output'|'support'|'generic';
@@ -10,6 +11,7 @@ export const blockRoleNames:Record<BlockRole,string>={power:'Power source',input
 const natural=(a:string,b:string)=>a.localeCompare(b,undefined,{numeric:true});
 function roleOf(component:Component):BlockRole{
  const model=component.modelId.toLowerCase(),category=(component.geometry?.category??'').toLowerCase();
+ if(component.modelId===RELAY_MODULE_MODEL_ID)return 'processing';
  if(/supply|dc-source|battery|power-source/.test(model))return 'power';
  if(/esp32|arduino|microcontroller|raspberry|\bmcu\b/.test(model+' '+category))return 'control';
  if(/motor|stepper|servo|buzzer|speaker|\bled\b|display|lamp/.test(model))return 'output';
@@ -19,6 +21,10 @@ function roleOf(component:Component):BlockRole{
  return 'generic';
 }
 const pinDirection=(pin:Pin):'in'|'out'|'unknown'=>/^(output|digital-output|analog-output)$/i.test(pin.electrical??'')||/^OUT\d*$/i.test(pin.label)?'out':/^(input|digital-input|analog-input)$/i.test(pin.electrical??'')||/^IN\d*$/i.test(pin.label)?'in':'unknown';
+function relayLinkLabel(component:Component,pin:Pin){
+ if(component.modelId!==RELAY_MODULE_MODEL_ID)return '';
+ const match=/^(CH|IN)(\d+)/.exec(pin.id);return match?(match[1]==='IN'?`IN${match[2]} control`:`CH${match[2]} contacts`):'';
+}
 const direction=(a:Pin,b:Pin)=>{const from=pinDirection(a),to=pinDirection(b);return from==='out'&&to!=='out'||to==='in'&&from!=='in'?'forward':to==='out'&&from!=='out'||from==='in'&&to!=='in'?'reverse':'none'};
 
 /** A general component-level graph, derived from electrical connections, not 3D routes. */
@@ -27,19 +33,20 @@ export function generateBlockDiagram(project:Project,options:BlockOptions={}):Bl
  const netByWire=new Map(source.nets.flatMap(net=>net.wireIds.map(id=>[id,net] as const))),netByPort=new Map(source.nets.flatMap(net=>net.ports.map(id=>[id,net] as const)));
  const blocks:BlockNode[]=project.components.map(component=>{
   const symbol=sourceNodes.get(component.id)!,role=roleOf(component),nets=source.nets.filter(n=>n.ports.some(id=>symbol.ports.some(p=>p.id===id))),signals=nets.filter(n=>n.kind==='signal').length;
-  return {id:component.id,reference:symbol.reference,name:component.name||symbol.reference,role,roleName:blockRoleNames[role],value:symbol.value,summary:signals?`${signals} signal net${signals===1?'':'s'}`:nets.length?'Power / reference connections':'Not connected',kind:'component',x:0,y:0,width:292,height:150,netIds:nets.map(n=>n.id),badges:nets.filter(n=>n.kind!=='signal').map(n=>({name:n.name,kind:n.kind as 'power'|'ground'}))};
+  return {id:component.id,reference:symbol.reference,name:component.name||symbol.reference,role,roleName:component.modelId===RELAY_MODULE_MODEL_ID?'Multi-channel relay module':blockRoleNames[role],value:component.modelId===RELAY_MODULE_MODEL_ID?`${symbol.relay!.channelCount} channels / ${symbol.relay!.coilVoltage} V coil`:symbol.value,summary:signals?`${signals} signal net${signals===1?'':'s'}`:nets.length?'Power / reference connections':'Not connected',kind:'component',x:0,y:0,width:292,height:150,netIds:nets.map(n=>n.id),badges:nets.filter(n=>n.kind!=='signal').map(n=>({name:n.name,kind:n.kind as 'power'|'ground'}))};
  });
  const nodeMap=new Map(blocks.map(b=>[b.id,b])),linkGroups=new Map<string,BlockLink&{directions:Set<string>}>();
  for(const wire of project.wires){
   const net=netByWire.get(wire.id);if(!net||net.kind!=='signal')continue;
   const a=components.get(wire.from.componentId)!,b=components.get(wire.to.componentId)!,pa=a.pins.find(p=>p.id===wire.from.pinId)!,pb=b.pins.find(p=>p.id===wire.to.pinId)!;
-  const [from,to]=[a.id,b.id].sort(),key=JSON.stringify([from,to]),link=linkGroups.get(key)??{id:`link-${linkGroups.size+1}`,from,to,kind:'signal',direction:'none',label:'',netIds:[],wireIds:[],connections:[],directions:new Set<string>()};
+  const [from,to]=[a.id,b.id].sort(),labels=[relayLinkLabel(a,pa),relayLinkLabel(b,pb)],relayLabel=(a.id===from?labels:labels.reverse()).filter(Boolean).join(' / '),
+  key=JSON.stringify([from,to,relayLabel]),link=linkGroups.get(key)??{id:`link-${linkGroups.size+1}`,from,to,kind:'signal',direction:'none',label:relayLabel,netIds:[],wireIds:[],connections:[],directions:new Set<string>()};
   const flow=direction(pa,pb),normalized=a.id===from?flow:flow==='forward'?'reverse':flow==='reverse'?'forward':'none';link.directions.add(normalized);
   if(!link.netIds.includes(net.id))link.netIds.push(net.id);link.wireIds.push(wire.id);link.connections.push({from:a.id,fromPin:pa.label,to:b.id,toPin:pb.label,netName:net.name});linkGroups.set(key,link);
  }
- const signalLinks:BlockLink[]=[...linkGroups.values()].map(({directions,...link})=>({...link,direction:directions.has('none')?'none':directions.size>1?'both':directions.has('forward')?'forward':'reverse',label:link.netIds.length>1?`${link.netIds.length} signals`:'Signal'}));
+ const signalLinks:BlockLink[]=[...linkGroups.values()].map(({directions,...link})=>({...link,direction:directions.has('none')?'none':directions.size>1?'both':directions.has('forward')?'forward':'reverse',label:link.label||(link.netIds.length>1?`${link.netIds.length} signals`:'Signal')}));
  const neighbors=new Map<string,Set<string>>();for(const link of signalLinks){for(const [a,b] of [[link.from,link.to],[link.to,link.from]]){const set=neighbors.get(a)??new Set();if(a!==b)set.add(b);neighbors.set(a,set)}}
- for(const block of blocks){const powerPorts=options.powerLinks===false?0:block.badges.filter(b=>b.kind==='power').length,referencePorts=options.referenceLinks?block.badges.filter(b=>b.kind==='ground').length:0;block.height=Math.max(150,((neighbors.get(block.id)?.size??0)+powerPorts+referencePorts)*24+54)}
+ for(const block of blocks){const powerPorts=options.powerLinks===false?0:block.badges.filter(b=>b.kind==='power').length,referencePorts=options.referenceLinks?block.badges.filter(b=>b.kind==='ground').length:0;block.height=Math.max(150,(signalLinks.filter(link=>link.from===block.id||link.to===block.id).length+powerPorts+referencePorts)*24+54)}
  const anchor=blocks.find(b=>b.role==='control')??[...blocks].filter(b=>b.role!=='power').sort((a,b)=>(neighbors.get(b.id)?.size??0)-(neighbors.get(a.id)?.size??0)||natural(a.reference,b.reference))[0];
  const hops=new Map<string,number>();if(anchor){hops.set(anchor.id,0);const queue=[anchor.id];for(let i=0;i<queue.length;i++)for(const id of neighbors.get(queue[i])??[])if(!hops.has(id)){hops.set(id,hops.get(queue[i])!+1);queue.push(id)}}
  const ranks=new Map<string,number>();let isolated=0;

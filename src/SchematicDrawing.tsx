@@ -16,7 +16,7 @@ function Port({port,node,net,options,fallback,active}:{port:DiagramPort;node:Dia
  return <g data-schematic-pin={port.id}>
   <title>{`${node.reference} ${node.name} / ${port.label} [${port.pinId}]${net?' / '+net.name:' / unconnected'}`}</title>
   <line className="sch-pin" x1={inner.x} y1={inner.y} x2={point.x} y2={point.y}/>
-  <text className="sch-pin-name sch-mono" x={labelX} y={labelY} textAnchor={vertical?(two?'start':'middle'):side==='left'?'start':'end'}>{short(port.label,19)}</text>
+  <text className="sch-pin-name sch-mono" stroke={node.kind==='relay'?paper:undefined} strokeWidth={node.kind==='relay'?4:undefined} paintOrder="stroke" x={labelX} y={labelY} textAnchor={vertical?(two?'start':'middle'):side==='left'?'start':'end'}>{node.kind==='relay'?port.pinId.replace(/^CH\d+_/,''):short(port.label,19)}</text>
   {!two&&<text className="sch-pin-number sch-mono" x={vertical?point.x+7:(point.x+inner.x)/2} y={vertical?(point.y+inner.y)/2:point.y-5} textAnchor={vertical?'start':'middle'}>{port.number}</text>}
   {!net?<path className="sch-nc" d={`M${point.x-3},${point.y-3}l6,6m-6,0l6,-6`}/>:<circle cx={point.x} cy={point.y} r={1.7} fill={active?accent:wireInk}/>}
   {folded&&<g className={active?'sch-active-label':''}>
@@ -40,6 +40,26 @@ function Port({port,node,net,options,fallback,active}:{port:DiagramPort;node:Dia
 
 function Symbol({node}:{node:DiagramNode}){
  const x=node.x+node.width/2,y=node.y+node.height/2;
+ if(node.kind==='relay'&&node.relay)return <>
+  <rect className="sch-body" x={node.x} y={node.y} width={node.width} height={node.height} rx={2}/>
+  <text className="sch-ref sch-mono" x={node.x} y={node.y-15}>{node.reference}</text>
+  <text className="sch-name" x={x} y={node.y+24} textAnchor="middle">{short(node.name,35)}</text>
+  <text className="sch-value sch-mono" x={x} y={node.y+43} textAnchor="middle">{node.value}</text>
+  <text className="sch-caption" x={x} y={node.y+58} textAnchor="middle">SPDT CONTACTS / SYMBOLIC SWITCHING</text>
+  {Array.from({length:node.relay.channelCount},(_,index)=>{
+   const channel=index+1,center=node.y+105+index*90,left=node.x,right=node.x+node.width,pivot=right-173,contact=right-102;
+   const label=node.relay!.channelNames[String(channel)]?.trim();
+   return <g key={channel} data-relay-channel={channel}>
+    <line className="sch-light-line" x1={left+9} x2={right-9} y1={center-40} y2={center-40}/>
+    <text className="sch-value sch-mono" x={left+71} y={center-23}>{`CH${channel}${label?' / '+short(label,23):''}`}</text>
+    <path className="sch-pin" d={`M${left+48},${center}H${left+86}M${left+146},${center}h18`}/>
+    <rect x={left+86} y={center-10} width={60} height={20} fill="none" stroke={ink} strokeWidth={1.6}/><text className="sch-caption" x={left+116} y={center+4} textAnchor="middle">COIL</text>
+    <path d={`M${left+164},${center}H${pivot-8}`} stroke={ink} strokeWidth={1.3} strokeDasharray="4 4" fill="none"/>
+    <path className="sch-pin" d={`M${contact},${center-24}H${right-42}M${contact},${center+24}H${right-42}M${pivot},${center}H${right-42}M${pivot},${center}L${contact-3},${center+23}`}/>
+    {[{x:pivot,y:center},{x:contact,y:center-24},{x:contact,y:center+24}].map((p,i)=><circle key={i} cx={p.x} cy={p.y} r={3.3} fill="white" stroke={ink} strokeWidth={1.5}/>)}
+   </g>;
+  })}
+ </>;
  if(node.kind==='module'||node.kind==='motor')return <>
   <rect className="sch-body" x={node.x} y={node.y} width={node.width} height={node.height} rx={2}/>
   <line className="sch-light-line" x1={node.x} x2={node.x+node.width} y1={node.y+55} y2={node.y+55}/>

@@ -1,6 +1,6 @@
 """Export Mart Berghs' local SOT-23 STEP files and measure every lead.
 
-Outputs are deliberately local-only until redistribution permission is confirmed.
+The project owner confirms redistribution permission for bundled derivatives; retain the CAD author attribution in generated manifests.
 The STEP files in Custom Components are never modified.
 """
 import hashlib

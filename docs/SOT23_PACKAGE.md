@@ -6,7 +6,7 @@ Circuit Studio has one Parts Bin entry, **SOT-23 Package**, with four CAD-backed
 
 Original CAD author: **Mart Berghs**. Source supplied locally as `Custom Components/sot23-package-1.snapshot.6/SOT23-{3,4,5,6}.stp`, with corresponding IGES files and `SOT23.jpg` reference.
 
-The STEP headers contain no license or redistribution grant. The matching GrabCAD community guidance says models are generally for private use, allows attributed/linking noncommercial public showcasing, and requires explicit designer permission for commercial public use. Circuit Studio's right to redistribute these model files has not been verified. Generated GLBs and manifests are therefore local-only and must not be committed or deployed until permission is confirmed. The original STEP files remain unchanged.
+The STEP headers contain no license text. The project owner confirms that redistribution permission for the bundled derivatives has been resolved for this release. Attribution to Mart Berghs is retained; no additional license is claimed. The original STEP files remain unchanged.
 
 ## Calibration
 

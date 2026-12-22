@@ -20,6 +20,12 @@
 
 </div>
 
+## Circuit Studio v0.2.0
+
+Version 0.2.0 expands the bundled component library with configurable SOT-23 packages, rotary potentiometers, one-to-twenty-position screw terminals, relay modules, tactile switches, buzzers, and selectable OLED displays. Component icons have been refreshed, imported geometry now aligns to a shared workspace base plane, and Delete/Backspace removes the selected workspace component. Saved projects migrate older component geometry on load.
+
+See [CHANGELOG.md](CHANGELOG.md) for release details. Bundled CAD assets retain their source attribution and asset notices; redistribution permission has been confirmed by the project owner for the assets included in this release. Source files that have no license metadata are not assigned an invented license.
+
 ## Run the editor
 
 ```bash
@@ -57,7 +63,7 @@ USB-A is now the supplied STEP breakout board with four measured screw-terminal 
 
 **ESP32 WROOM** is also available in Parts Bin from the supplied `ESP32Wroom.glb`. Its runtime copy preserves all 65,200 triangles in about 442 KB. Its 38 header pins are mapped to the modeled NodeMCU ESP-32S V1.1 silkscreen, with measured underside contacts; see [ESP32 WROOM](docs/ESP32_WROOM.md).
 
-The parts bin contains ESP32-S3, built from the supplied YD-ESP32-S3 v34 STEP assembly. Its source-derived GLB is bundled under `public/models`, and its 44 header contacts have measured 2.54 mm pitch and CAD tip coordinates. The inspector reports geometry, pin-position, and electrical-label verification separately. Select **Calibrate physical pins** to display/edit anchors, and use **Auto Arrange** to arrange the ESP32-S3, USB-A socket, and external supply. Project files reference this bundled asset by URL; custom uploads remain embedded in project files. The supplied STEP has no author or license field, and its Type-C contacts do not have a verified electrical map. Read [CAD import](docs/CAD_IMPORT.md), [model calibration](docs/MODEL_CALIBRATION.md), and [pin alignment](docs/PIN_ALIGNMENT.md).
+The parts bin contains ESP32-S3, built from the supplied YD-ESP32-S3 v34 STEP assembly. Its source-derived GLB is bundled under `public/models`, and its 44 header contacts have measured 2.54 mm pitch and CAD tip coordinates. The inspector reports geometry, pin-position, and electrical-label verification separately. Select **Calibrate physical pins** to display/edit anchors, and use **Auto Arrange** to arrange the ESP32-S3, USB-A socket, and external supply. Project files reference this bundled asset by URL; custom uploads remain embedded in project files. The supplied STEP has no author or license field; redistribution permission for its bundled derivative is confirmed by the project owner. Its Type-C contacts do not have a verified electrical map. Read [CAD import](docs/CAD_IMPORT.md), [model calibration](docs/MODEL_CALIBRATION.md), and [pin alignment](docs/PIN_ALIGNMENT.md).
 
 ## Project and component coordinate systems
 

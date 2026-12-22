@@ -1,0 +1,9 @@
+﻿# Screw Terminal Block CAD profile
+
+Circuit Studio's local `Screw Terminal Block` entry uses the supplied `2445P Screw Terminal Block- 2 Pin, 3.5mm Pitch.STEP` as its geometry source. `scripts/build-screw-terminal-asset.py` extracts the right half of the two-position housing and the two corresponding metal solids into one reusable 3.5 mm CAD cell. The editor instances that cell at 3.5 mm intervals; it does not stretch the two-position model or store twenty full assemblies.
+
+The CAD bounds are 7.0 × 8.4 × 6.8 mm. In the editor coordinate system, the two terminal centers are 3.5 mm apart, the housing is 6.8 mm deep, the vertical envelope is 11.89 mm, and the solder contact plane is z=0. Physical anchors use STEP face measurements: the front contact is centered on the metal face at CAD y=0.685 mm, z=-1.6236 mm; the bottom contact is centered at CAD y=-3.49 mm, z=0 mm. Both contacts for each terminal use a shared component-local net.
+
+The initial mesh conversion swapped CAD Y and Z without correcting triangle order. That reflection inverted each solid's triangle winding and normals; backface culling then hid the housing's exterior walls and made the cell look transparent. The converter now reverses triangle order after the coordinate transform, regenerates outward normals, and rejects nonpositive signed-volume meshes. The material is opaque with depth writing, zero metalness and transmission, and 0.72 roughness. Visual sweeps for 1, 2, 3, 5, 10, and 20 terminals cover perspective, top, bottom, front, and rear views.
+
+The STEP header leaves its author and license fields blank. The JPG file is retained as a visual reference and is not treated as a license. The project owner confirms that redistribution permission for the bundled derivative has been resolved for this release; no author attribution or license is invented.

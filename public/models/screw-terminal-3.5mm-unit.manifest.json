@@ -1,0 +1,62 @@
+{
+  "source": "Custom Components\\2445p-screw-terminal-block-2-pin-3-5mm-pitch-1.snapshot.1\\2445P Screw Terminal Block- 2 Pin, 3.5mm Pitch.STEP",
+  "sourceSha256": "68ce160b39a2941e481b6fc3b8bee2b77a2616aad049865c88a837b41a266c27",
+  "modelSha256": "5c089bcc6e606ed31464c30c8c00f79fb67bbdf969379a67ecd4e63a9d4f156a",
+  "pitchMm": 3.5,
+  "sourceEnvelopeMm": [
+    7,
+    8.4,
+    6.8
+  ],
+  "unitEnvelopeMm": [
+    3.5,
+    11.89,
+    6.8
+  ],
+  "coordinateMapping": "component x = CAD x - 1.75 mm; component y = CAD z; component z = CAD y + 3.49 mm (solder contact plane at z=0)",
+  "meshIntegrity": {
+    "sourceHousingValidSolid": true,
+    "coordinateTransformDeterminant": -1,
+    "triangleWinding": "reversed after reflected coordinate mapping; outward signed-volume check passed",
+    "housingSignedVolumeMm3": 100.7034
+  },
+  "housingMaterial": {
+    "alphaMode": "OPAQUE",
+    "opacity": 1,
+    "transparent": false,
+    "metalness": 0,
+    "roughness": 0.72,
+    "transmission": 0,
+    "runtimeDepthWrite": true,
+    "runtimeSide": "FrontSide"
+  },
+  "calibratedContactsMm": {
+    "frontCadCenter": [
+      1.75,
+      0.685,
+      -1.6236
+    ],
+    "frontComponentPosition": [
+      0,
+      -1.6236,
+      4.175
+    ],
+    "bottomCadCenter": [
+      1.75,
+      -3.49,
+      0
+    ],
+    "bottomComponentPosition": [
+      0,
+      0,
+      0
+    ]
+  },
+  "solids": [
+    "CAD solid 5 clipped to x=[0,3.5] mm",
+    "CAD solid 2 (positive terminal solder contact)",
+    "CAD solid 4 (positive terminal screw assembly)"
+  ],
+  "licenseStatus": "STEP header author and license fields are blank. Keep generated CAD-derived asset local until redistribution permission is verified.",
+  "optimizedBytes": 627892
+}

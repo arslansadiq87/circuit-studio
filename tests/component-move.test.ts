@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import {describe,it,expect,beforeEach} from 'vitest';
 import {demoProject} from '../src/model';
+import {componentBaseZ} from '../src/componentBase';
 import {useEditor,projectFingerprint} from '../src/store';
 describe('XY component drag transactions',()=>{
  beforeEach(()=>useEditor.getState().loadProject(structuredClone(demoProject)));
@@ -17,6 +18,6 @@ describe('XY component drag transactions',()=>{
  });
  it('does not create history for clicks and ignores invalid or stale previews',()=>{
   const s=useEditor.getState(),before=s.project;s.beginMove('esp32');s.previewMove('esp32',[NaN,0,0]);s.finishMove(true);expect(useEditor.getState().undoStack).toHaveLength(0);expect(useEditor.getState().project).toBe(before);
-  s.beginMove('esp32');s.loadProject(structuredClone(demoProject));s.previewMove('esp32',[100,100,0]);s.finishMove(false);expect(useEditor.getState().project.components[0].position).toEqual(demoProject.components[0].position);
+  s.beginMove('esp32');s.loadProject(structuredClone(demoProject));s.previewMove('esp32',[100,100,0]);s.finishMove(false);expect(useEditor.getState().project.components[0].position).toEqual([demoProject.components[0].position[0],demoProject.components[0].position[1],componentBaseZ(demoProject.components[0])]);
  });
 });

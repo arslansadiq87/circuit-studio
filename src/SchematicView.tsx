@@ -42,7 +42,7 @@ export function SchematicView({project,onClose,onLocate}:{project:Project;onClos
  const node=selection?.kind==='node'?diagram.nodes.find(n=>n.id===selection.id):undefined,net=selection?.kind==='net'?diagram.nets.find(n=>n.id===selection.id):undefined;
  const notify=(text:string)=>{setMessage(text);window.setTimeout(()=>setMessage(''),3500)};
  const filename=project.name.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'-schematic';
- const serialized=()=>`<?xml version="1.0" encoding="UTF-8"?>\n`+renderToStaticMarkup(<svg xmlns="http://www.w3.org/2000/svg" width={diagram.width} height={diagram.height} viewBox={`0 0 ${diagram.width} ${diagram.height}`}><title>{project.name} - circuit schematic</title><SchematicDrawing diagram={diagram} options={options}/></svg>);
+ const serialized=()=>`<?xml version="1.0" encoding="UTF-8"?>\n`+renderToStaticMarkup(<svg xmlns="http://www.w3.org/2000/svg" width={diagram.width} height={diagram.height} viewBox={`0 0 ${diagram.width} ${diagram.height}`}><title>{`${project.name} - circuit schematic`}</title><SchematicDrawing diagram={diagram} options={options}/></svg>);
  const download=(blob:Blob,extension:string)=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`${filename}.${extension}`;a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000)};
  const exportSvg=()=>{download(new Blob([serialized()],{type:'image/svg+xml;charset=utf-8'}),'svg');notify('Schematic exported as SVG')};
  const exportPng=async()=>{

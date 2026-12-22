@@ -26,4 +26,4 @@ CadQuery and its OpenCascade Python bindings are the only external conversion de
 
 ## Attribution and limits
 
-The model and PNGs were provided by the user. The STEP author and license fields are blank, so no license or manufacturer attribution is asserted. The original assembly has Type-C connector housings and simplified connector contacts, but no confirmed electrical mapping for those USB-C contacts. No USB-C electrical pins are assigned. The STEP is the source of 3D geometry; PNGs are only visual cross-checks.
+The model and PNGs were provided by the user. The STEP author and license fields are blank, so no license or manufacturer attribution is asserted. The project owner confirms that redistribution permission for the bundled derivative has been resolved for this release. The original assembly has Type-C connector housings and simplified connector contacts, but no confirmed electrical mapping for those USB-C contacts. No USB-C electrical pins are assigned. The STEP is the source of 3D geometry; PNGs are only visual cross-checks.

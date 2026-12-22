@@ -1,0 +1,184 @@
+{
+  "id": "sot23-package",
+  "modelId": "sot23-package",
+  "name": "SOT-23 Package",
+  "position": [
+    0,
+    0,
+    0
+  ],
+  "rotation": [
+    0,
+    0,
+    0
+  ],
+  "dimensions": [
+    3.000192,
+    2.835493,
+    1.184651
+  ],
+  "pins": [
+    {
+      "id": "P1",
+      "label": "1",
+      "side": "bottom",
+      "index": 0,
+      "physicalPosition": 1,
+      "electrical": "unspecified",
+      "localPosition": [
+        -1,
+        -1.417747,
+        0.445232
+      ],
+      "cadPosition": [
+        1.417747,
+        -1,
+        0.465581
+      ],
+      "exitDirection": [
+        0,
+        -1,
+        0
+      ],
+      "notes": "Lead 1; CAD-measured contact at the outer solderable lead end. Generic electrical type; map to the selected device datasheet."
+    },
+    {
+      "id": "P2",
+      "label": "2",
+      "side": "bottom",
+      "index": 1,
+      "physicalPosition": 2,
+      "electrical": "unspecified",
+      "localPosition": [
+        0,
+        -1.417747,
+        0.445232
+      ],
+      "cadPosition": [
+        1.417747,
+        0,
+        0.465581
+      ],
+      "exitDirection": [
+        0,
+        -1,
+        0
+      ],
+      "notes": "Lead 2; CAD-measured contact at the outer solderable lead end. Generic electrical type; map to the selected device datasheet."
+    },
+    {
+      "id": "P3",
+      "label": "3",
+      "side": "bottom",
+      "index": 2,
+      "physicalPosition": 3,
+      "electrical": "unspecified",
+      "localPosition": [
+        1,
+        -1.417747,
+        0.445232
+      ],
+      "cadPosition": [
+        1.417747,
+        1,
+        0.465581
+      ],
+      "exitDirection": [
+        0,
+        -1,
+        0
+      ],
+      "notes": "Lead 3; CAD-measured contact at the outer solderable lead end. Generic electrical type; map to the selected device datasheet."
+    },
+    {
+      "id": "P4",
+      "label": "4",
+      "side": "top",
+      "index": 3,
+      "physicalPosition": 4,
+      "electrical": "unspecified",
+      "localPosition": [
+        1,
+        1.417747,
+        0.445232
+      ],
+      "cadPosition": [
+        -1.417747,
+        1,
+        0.465581
+      ],
+      "exitDirection": [
+        0,
+        1,
+        0
+      ],
+      "notes": "Lead 4; CAD-measured contact at the outer solderable lead end. Generic electrical type; map to the selected device datasheet."
+    },
+    {
+      "id": "P5",
+      "label": "5",
+      "side": "top",
+      "index": 4,
+      "physicalPosition": 5,
+      "electrical": "unspecified",
+      "localPosition": [
+        -1,
+        1.417747,
+        0.445232
+      ],
+      "cadPosition": [
+        -1.417747,
+        -1,
+        0.465581
+      ],
+      "exitDirection": [
+        0,
+        1,
+        0
+      ],
+      "notes": "Lead 5; CAD-measured contact at the outer solderable lead end. Generic electrical type; map to the selected device datasheet."
+    }
+  ],
+  "sot23Package": {
+    "variant": "SOT-23-5",
+    "partNumber": "",
+    "referenceDesignator": "",
+    "topMarking": ""
+  },
+  "geometry": {
+    "kind": "model",
+    "quality": "detailed",
+    "modelFormat": "glb",
+    "modelAssetId": "sot23-5-cad",
+    "modelUrl": "/models/sot23-5.glb",
+    "modelContentHash": "d8b606741150959ed508768dfae574f6696b2cf21e2a370d7e6ce8327bbd7b1a",
+    "modelCenter": [
+      0,
+      0,
+      0.612675
+    ],
+    "modelOrientation": [
+      0,
+      0,
+      -1.5707963267948966
+    ],
+    "origin": [
+      0,
+      0,
+      -0.592326
+    ],
+    "calibrated": true,
+    "geometryVerified": true,
+    "pinPositionsVerified": true,
+    "electricalMappingVerified": false,
+    "pinToleranceMm": 0.015,
+    "pinMappingVersion": 1,
+    "modelSource": "Imported STEP CAD",
+    "sourceFilename": "SOT23-5.stp",
+    "sourceSha256": "c72872e5cf5161dc220e18f7f869690f66153ada168928a7972788c1245baa65",
+    "meshCount": 1,
+    "triangleCount": 42774,
+    "materialCount": 2,
+    "category": "Semiconductors / IC Packages"
+  }
+}

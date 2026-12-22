@@ -11,6 +11,6 @@ describe('3 mm CAD LED',()=>{
   const old={...LED_COMPONENT,id:'old-led',name:'5 mm LED',color:'#ff0000',position:[1,2,3] as [number,number,number],geometry:{kind:'procedural-pcb' as const}};
   const w={...initialProject.wires[0],from:{componentId:old.id,pinId:'P1'},to:{componentId:old.id,pinId:'P3'}};
   const p=normalizeProjectNames({...initialProject,components:[old],wires:[w]}),c=p.components[0];
-  expect(c.name).toBe('3 mm LED');expect(c.color).toBe('#ff0000');expect(c.position).toEqual(old.position);expect(c.pins).toHaveLength(2);expect(p.wires[0].from.pinId).toBe('P0');expect(p.wires[0].to.pinId).toBe('P1');expect(normalizeProjectNames(p)).toBe(p);
+  expect(c.name).toBe('LED');expect(c.color).toBe('#ff0000');expect(c.position).toEqual(old.position);expect(c.pins).toHaveLength(2);expect(p.wires[0].from.pinId).toBe('P0');expect(p.wires[0].to.pinId).toBe('P1');expect(normalizeProjectNames(p)).toBe(p);
  });
 });

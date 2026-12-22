@@ -1,9 +1,11 @@
 import type {Component,Pin,Project} from './model';
+import {RELAY_MODULE_MODEL_ID,defaultRelayConfig,type RelayModuleConfig} from './relayModule';
+import {logicalTerminalPinId,SCREW_TERMINAL_MODEL_ID} from './screwTerminal';
 
 export type DiagramPoint={x:number;y:number};
-export type DiagramKind='module'|'resistor'|'ldr'|'led'|'motor'|'supply';
+export type DiagramKind='module'|'relay'|'resistor'|'ldr'|'led'|'motor'|'supply';
 export type DiagramPort={id:string;componentId:string;pinId:string;label:string;number:string;side:'left'|'right'|'top'|'bottom';point:DiagramPoint;inner:DiagramPoint;netId?:string};
-export type DiagramNode={id:string;reference:string;name:string;value:string;kind:DiagramKind;x:number;y:number;width:number;height:number;rank:number;ports:DiagramPort[];totalPins:number};
+export type DiagramNode={id:string;reference:string;name:string;value:string;kind:DiagramKind;x:number;y:number;width:number;height:number;rank:number;ports:DiagramPort[];totalPins:number;relay?:RelayModuleConfig};
 export type DiagramNet={id:string;name:string;kind:'signal'|'ground'|'power';ports:string[];wireIds:string[];color:string};
 export type DiagramRoute={netId:string;points:DiagramPoint[]};
 export type DiagramCrossing={point:DiagramPoint;over:string;under:string;horizontal:boolean};
@@ -12,37 +14,44 @@ export type DiagramOptions={allPins?:boolean;powerSymbols?:boolean;labelsOnly?:b
 export const diagramPinKey=(componentId:string,pinId:string)=>JSON.stringify([componentId,pinId]);
 const natural=(a:string,b:string)=>a.localeCompare(b,undefined,{numeric:true});
 const distance=(a:DiagramPoint,b:DiagramPoint)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
-const kindOf=(component:Component):DiagramKind=>component.modelId==='resistor'?'resistor':component.modelId==='ldr'?'ldr':component.modelId==='led'?'led':/stepper|motor/i.test(component.modelId)?'motor':/supply|dc-source/i.test(component.modelId)?'supply':'module';
+const kindOf=(component:Component):DiagramKind=>component.modelId===RELAY_MODULE_MODEL_ID?'relay':component.modelId==='resistor'?'resistor':component.modelId==='ldr'?'ldr':component.modelId==='led'?'led':/stepper|motor/i.test(component.modelId)?'motor':/supply|dc-source/i.test(component.modelId)?'supply':'module';
 const isGround=(pin:Pin)=>pin.electrical==='ground'||/^(GND|GROUND|VSS)(\b|\s|_)/i.test(pin.label);
 const isPower=(pin:Pin)=>/power[- ]?(in|out)|supply/i.test(pin.electrical??'')||/^(VCC|VDD|VIN|VBUS|BAT\+|OUT\+|\+?\d+(?:[.V]\d+)?\s*V|3V3|5V|12V)(\b|\s|_)/i.test(pin.label);
-const refPrefix=(kind:DiagramKind,component:Component)=>kind==='resistor'||kind==='ldr'?'R':kind==='led'?'D':kind==='motor'?'M':kind==='supply'?'V':/usb|connector|breadboard/i.test(component.modelId)?'J':'U';
+const refPrefix=(kind:DiagramKind,component:Component)=>kind==='relay'?'K':kind==='resistor'||kind==='ldr'?'R':kind==='led'?'D':kind==='motor'?'M':kind==='supply'?'V':/usb|connector|terminal|breadboard/i.test(component.modelId)?'J':'U';
 const resistance=(ohms:number)=>ohms>=1e6?`${Number((ohms/1e6).toPrecision(4))} M\u03a9`:ohms>=1e3?`${Number((ohms/1e3).toPrecision(4))} k\u03a9`:`${ohms} \u03a9`;
 
 /** Electrical topology only: 3D routes, visibility, rotations and positions do not change a net. */
 export function generateCircuitDiagram(project:Project,options:DiagramOptions={}):CircuitDiagram{
  const components=new Map(project.components.map(c=>[c.id,c])),pins=new Map<string,{component:Component;pin:Pin}>();
  for(const component of project.components)for(const pin of component.pins)pins.set(diagramPinKey(component.id,pin.id),{component,pin});
+ const logicalKey=(componentId:string,pinId:string)=>{const found=pins.get(diagramPinKey(componentId,pinId));if(found?.component.modelId===SCREW_TERMINAL_MODEL_ID)return diagramPinKey(componentId,logicalTerminalPinId(found.pin));return diagramPinKey(componentId,pinId)};
  const parents=new Map<string,string>(),find=(key:string):string=>{const parent=parents.get(key);if(!parent){parents.set(key,key);return key}if(parent===key)return key;const root=find(parent);parents.set(key,root);return root};
  const valid:typeof project.wires=[],issues:string[]=[];
- for(const wire of project.wires){const a=diagramPinKey(wire.from.componentId,wire.from.pinId),b=diagramPinKey(wire.to.componentId,wire.to.pinId);
-  if(!pins.has(a)||!pins.has(b)){issues.push(`Connection ${wire.label||wire.id} references a missing pin.`);continue}
+ for(const wire of project.wires){const rawA=diagramPinKey(wire.from.componentId,wire.from.pinId),rawB=diagramPinKey(wire.to.componentId,wire.to.pinId),a=logicalKey(wire.from.componentId,wire.from.pinId),b=logicalKey(wire.to.componentId,wire.to.pinId);
+  if(!pins.has(rawA)||!pins.has(rawB)){issues.push(`Connection ${wire.label||wire.id} references a missing pin.`);continue}
   parents.set(find(a),find(b));valid.push(wire);
  }
  // Pins that share a net inside one component are one conductor: a breadboard's five-hole strips and rail segments
  for(const component of project.components){const first=new Map<string,string>();for(const pin of component.pins){if(!pin.net)continue;const key=diagramPinKey(component.id,pin.id),seen=first.get(pin.net);if(seen)parents.set(find(key),find(seen));else first.set(pin.net,key)}}
  const groups=new Map<string,{ports:Set<string>;wireIds:string[];labels:string[];color:string}>();
- for(const wire of valid){const a=diagramPinKey(wire.from.componentId,wire.from.pinId),b=diagramPinKey(wire.to.componentId,wire.to.pinId),key=find(a),group=groups.get(key)??{ports:new Set<string>(),wireIds:[],labels:[],color:wire.color};group.ports.add(a);group.ports.add(b);group.wireIds.push(wire.id);if(wire.label&&!/^(New signal|Wire\s*\d*|Connection\s*\d*)$/i.test(wire.label))group.labels.push(wire.label);groups.set(key,group)}
+ for(const wire of valid){const a=logicalKey(wire.from.componentId,wire.from.pinId),b=logicalKey(wire.to.componentId,wire.to.pinId),key=find(a),group=groups.get(key)??{ports:new Set<string>(),wireIds:[],labels:[],color:wire.color};group.ports.add(a);group.ports.add(b);group.wireIds.push(wire.id);if(wire.label&&!/^(New signal|Wire\s*\d*|Connection\s*\d*)$/i.test(wire.label))group.labels.push(wire.label);groups.set(key,group)}
  // Once a physical strip participates in a wire net, include its remaining holes
  // as terminals of that same net so schematic and block views show the conductor.
  const groupsByRoot=new Map([...groups.keys()].map(root=>[find(root),groups.get(root)!]));
- for(const id of pins.keys()){const group=groupsByRoot.get(find(id));if(group)group.ports.add(id)}
+ for(const {component,pin} of pins.values()){const logical=logicalKey(component.id,pin.id);if(component.modelId===SCREW_TERMINAL_MODEL_ID&&!pin.id.endsWith('_FRONT'))continue;const group=groupsByRoot.get(find(logical));if(group)group.ports.add(logical)}
  const connected=new Set([...groups.values()].flatMap(g=>[...g.ports]));
  const neighbors=new Map<string,Set<string>>();for(const wire of valid){for(const [a,b] of [[wire.from.componentId,wire.to.componentId],[wire.to.componentId,wire.from.componentId]]){const set=neighbors.get(a)??new Set();set.add(b);neighbors.set(a,set)}}
  const controllers=project.components.filter(c=>/esp32|arduino|microcontroller/i.test(c.modelId));
  const fallback=controllers.length?undefined:[...project.components].filter(c=>kindOf(c)==='module').sort((a,b)=>(neighbors.get(b.id)?.size??0)-(neighbors.get(a.id)?.size??0)||b.pins.length-a.pins.length)[0];
- const rankOf=(component:Component)=>kindOf(component)==='motor'?3:kindOf(component)!=='module'?0:controllers.some(c=>c.id===component.id)||fallback?.id===component.id?1:2;
+ const relayPartnerRank=new Map<string,Set<number>>();
+ for(const wire of valid)for(const [endpoint,other] of [[wire.from,wire.to],[wire.to,wire.from]] as const){
+  if(components.get(endpoint.componentId)?.modelId!==RELAY_MODULE_MODEL_ID||components.get(other.componentId)?.modelId===RELAY_MODULE_MODEL_ID)continue;
+  const rank=endpoint.pinId.startsWith('CH')?3:endpoint.pinId.startsWith('IN')?1:undefined;if(rank===undefined)continue;
+  const ranks=relayPartnerRank.get(other.componentId)??new Set<number>();ranks.add(rank);relayPartnerRank.set(other.componentId,ranks);
+ }
+ const rankOf=(component:Component)=>kindOf(component)==='motor'?3:kindOf(component)==='relay'?2:kindOf(component)!=='module'?0:controllers.some(c=>c.id===component.id)?1:relayPartnerRank.get(component.id)?.size===1?[...relayPartnerRank.get(component.id)!][0]:fallback?.id===component.id?1:2;
  const counts=new Map<string,number>(),references=new Map<string,string>();
- for(const component of project.components){const prefix=refPrefix(kindOf(component),component),number=(counts.get(prefix)??0)+1;counts.set(prefix,number);references.set(component.id,`${prefix}${number}`)}
+ for(const component of project.components){const prefix=refPrefix(kindOf(component),component),number=(counts.get(prefix)??0)+1;counts.set(prefix,number);references.set(component.id,component.relayModule?.referenceDesignator.trim()||component.screwTerminal?.referenceDesignator.trim()||component.sot23Package?.referenceDesignator.trim()||`${prefix}${number}`)}
  const orderedGroups=[...groups.values()].sort((a,b)=>[...a.ports].sort().join('|').localeCompare([...b.ports].sort().join('|')));
  const groundGroups=orderedGroups.filter(g=>[...g.ports].some(id=>isGround(pins.get(id)!.pin)));
  const usedNames=new Set<string>();
@@ -60,9 +69,20 @@ export function generateCircuitDiagram(project:Project,options:DiagramOptions={}
   return {id:`net-${index+1}`,name,kind,ports:[...group.ports].sort(),wireIds:group.wireIds,color:group.color};
  });
  const netByPort=new Map(nets.flatMap(net=>net.ports.map(id=>[id,net] as const)));
- const partner=(componentId:string,pinId:string)=>valid.flatMap(w=>w.from.componentId===componentId&&w.from.pinId===pinId?[w.to]:w.to.componentId===componentId&&w.to.pinId===pinId?[w.from]:[]);
+ const partner=(componentId:string,pinId:string)=>valid.flatMap(w=>logicalKey(w.from.componentId,w.from.pinId)===logicalKey(componentId,pinId)?[w.to]:logicalKey(w.to.componentId,w.to.pinId)===logicalKey(componentId,pinId)?[w.from]:[]);
  const nodes:DiagramNode[]=project.components.map(component=>{
-  const kind=kindOf(component),rank=rankOf(component),used=component.pins.filter(p=>connected.has(diagramPinKey(component.id,p.id))),visible=options.allPins||!used.length?component.pins:used;
+  const kind=kindOf(component),rank=rankOf(component),logicalPins=component.modelId===SCREW_TERMINAL_MODEL_ID?component.pins.filter(pin=>pin.id.endsWith('_FRONT')):component.pins,used=logicalPins.filter(p=>connected.has(diagramPinKey(component.id,p.id))),visible=component.modelId===SCREW_TERMINAL_MODEL_ID||options.allPins||!used.length?logicalPins:used;
+  if(kind==='relay'){
+   const relay=component.relayModule??defaultRelayConfig,width=410,height=120+relay.channelCount*90;
+   const ports:DiagramPort[]=logicalPins.map(pin=>{
+    const channel=Number(/^(?:CH|IN)(\d+)/.exec(pin.id)?.[1]??0),contact=pin.id.split('_')[1];
+    const side:DiagramPort['side']=pin.id==='DC+'?'top':pin.id==='DC-'?'bottom':pin.id.startsWith('IN')?'left':'right';
+    const x=side==='left'?0:side==='right'?width:width*.28;
+    const y=side==='top'?0:side==='bottom'?height:105+(channel-1)*90+(contact==='NO'?-24:contact==='NC'?24:0);
+    return {id:diagramPinKey(component.id,pin.id),componentId:component.id,pinId:pin.id,label:pin.label,number:String(pin.physicalPosition??pin.index+1),side,inner:{x,y},point:{x:x+(side==='left'?-28:side==='right'?28:0),y:y+(side==='top'?-28:side==='bottom'?28:0)},netId:netByPort.get(diagramPinKey(component.id,pin.id))?.id};
+   });
+   return {id:component.id,reference:references.get(component.id)!,name:component.name,value:`${relay.channelCount} channel${relay.channelCount===1?'':'s'} / ${relay.coilVoltage} V coil / ${relay.triggerType==='active-high'?'Active HIGH':'Active LOW'}`,kind,x:0,y:0,width,height,rank,ports,totalPins:logicalPins.length,relay};
+  }
   const twoTerminal=(kind==='resistor'||kind==='ldr'||kind==='led'||kind==='supply')&&component.pins.length<=2;
   const sides=new Map<Pin,DiagramPort['side']>();
   for(const pin of visible){let side:DiagramPort['side'];
@@ -85,19 +105,20 @@ export function generateCircuitDiagram(project:Project,options:DiagramOptions={}
    const inner=twoTerminal?{x:width/2,y:height/2+(side==='top'?-28:28)}:{x,y};
    ports.push({id:diagramPinKey(component.id,pin.id),componentId:component.id,pinId:pin.id,label:pin.label,number:String(pin.physicalPosition??(pin.id.startsWith('PAD-')?'PAD':pin.id.replace(/^P(?=\d)/,''))),side,point,inner,netId:netByPort.get(diagramPinKey(component.id,pin.id))?.id});
   });
-  const value=kind==='resistor'?resistance(component.resistanceOhms??1000):kind==='supply'?`${component.outputVoltage??component.pins.find(p=>p.voltage&&p.voltage>0)?.voltage??5} V DC`:kind==='ldr'?'Light dependent resistor':kind==='led'?'LED':kind==='motor'?`${component.pins.length}-wire stepper`:'';
-  return {id:component.id,reference:references.get(component.id)!,name:component.name,value,kind,x:0,y:0,width,height,rank,ports,totalPins:component.pins.length};
+  const value=kind==='resistor'?resistance(component.resistanceOhms??1000):kind==='supply'?`${component.outputVoltage??component.pins.find(p=>p.voltage&&p.voltage>0)?.voltage??5} V DC`:kind==='ldr'?'Light dependent resistor':kind==='led'?'LED':kind==='motor'?`${component.pins.length}-wire stepper`:component.modelId==='sot23-package'?(component.sot23Package?.partNumber||component.sot23Package?.variant||'SOT-23'):'';
+  return {id:component.id,reference:references.get(component.id)!,name:component.name,value,kind,x:0,y:0,width,height,rank,ports,totalPins:logicalPins.length};
  });
  const ranks=[...new Set(nodes.map(n=>n.rank))].sort(),columns=ranks.map(rank=>nodes.filter(n=>n.rank===rank));
  const columnHeight=(column:DiagramNode[])=>column.reduce((sum,n)=>sum+n.height,0)+Math.max(0,column.length-1)*144;
  const contentHeight=Math.max(360,...columns.map(columnHeight));
+ const columnX=columns.map((_,index)=>120+columns.slice(0,index).reduce((sum,column)=>sum+Math.max(470,...column.map(node=>node.width+140)),0));
  columns.forEach((column,index)=>{
   if(column[0]?.rank===3)column.sort((a,b)=>{
    const connectedReference=(node:DiagramNode)=>[...(neighbors.get(node.id)??[])].map(id=>references.get(id)??'').sort(natural)[0]??node.reference;
    return natural(connectedReference(a),connectedReference(b));
   });
   let y=148+(contentHeight-columnHeight(column))/2;
-  for(const node of column){node.x=120+index*470;node.y=y;y+=node.height+144;for(const port of node.ports){port.point={x:port.point.x+node.x,y:port.point.y+node.y};port.inner={x:port.inner.x+node.x,y:port.inner.y+node.y}}}
+  for(const node of column){node.x=columnX[index];node.y=y;y+=node.height+144;for(const port of node.ports){port.point={x:port.point.x+node.x,y:port.point.y+node.y};port.inner={x:port.inner.x+node.x,y:port.inner.y+node.y}}}
  });
  const width=Math.max(1000,160+Math.max(0,...nodes.map(n=>n.x+n.width))),height=contentHeight+354;
  const diagram:CircuitDiagram={title:project.name,nodes,nets,routes:[],junctions:[],crossings:[],width,height,issues,unrouted:[],connectionCount:valid.length};

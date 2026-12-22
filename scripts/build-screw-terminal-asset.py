@@ -3,7 +3,7 @@ import hashlib,json,math,struct
 from pathlib import Path
 import cadquery as cq
 ROOT=Path(__file__).resolve().parents[1]
-SOURCE=ROOT/'Custom Components/2445P Screw Terminal Block- 2 Pin, 3.5mm Pitch/2445P Screw Terminal Block- 2 Pin, 3.5mm Pitch.STEP'
+SOURCE=next((ROOT/'Custom Components/2445p-screw-terminal-block-2-pin-3-5mm-pitch-1.snapshot.1').glob('*.STEP'))
 OUTPUT=ROOT/'public/models/screw-terminal-3.5mm-unit.glb'
 PITCH=3.5
 

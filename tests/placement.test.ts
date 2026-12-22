@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import {describe,it,expect} from 'vitest';
 import {demoProject,type Component} from '../src/model';
 import {placeComponent} from '../src/placement';
+import {componentBaseZ} from '../src/componentBase';
 import {useEditor} from '../src/store';
 
 function separated(a:Component,b:Component){
@@ -14,7 +15,7 @@ describe('automatic component placement',()=>{
   const existing=structuredClone(demoProject.components);
   const incoming:Component={...existing[0],id:'new-board',position:[0,55,0]};
   const placed=placeComponent(existing,incoming);
-  expect(placed.position[2]).toBe(0);
+  expect(placed.position[2]).toBe(componentBaseZ(incoming));
   expect(existing).toEqual(demoProject.components);
   expect(existing.every(c=>separated(c,placed))).toBe(true);
  });
@@ -24,6 +25,6 @@ describe('automatic component placement',()=>{
   const parts=useEditor.getState().project.components;
   expect(parts).toHaveLength(5);
   for(let i=0;i<parts.length;i++)for(let j=0;j<i;j++)expect(separated(parts[i],parts[j])).toBe(true);
-  expect(parts.every(c=>c.position[2]===0)).toBe(true);
+  expect(parts.every(c=>c.position[2]===componentBaseZ(c))).toBe(true);
  });
 });

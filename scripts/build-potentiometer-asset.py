@@ -9,7 +9,7 @@ from pathlib import Path
 import cadquery as cq
 
 ROOT=Path(__file__).resolve().parents[1]
-SOURCE=ROOT/'Custom Components/10k-rotary-potentiometer-1.snapshot.1/Potentiomètre 10K.STEP'
+SOURCE=next((ROOT/'Custom Components/10k-rotary-potentiometer-1.snapshot.1').glob('*.STEP'))
 OUTPUT=ROOT/'public/models/rotary-potentiometer.glb'
 MATERIALS=[
  {'name':'Aluminum potentiometer housing','pbrMetallicRoughness':{'baseColorFactor':[.48,.51,.52,1],'metallicFactor':.72,'roughnessFactor':.34}},

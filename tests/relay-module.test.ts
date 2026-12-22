@@ -3,6 +3,7 @@ import {describe,it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three-stdlib';
+import {MeshoptDecoder} from 'meshoptimizer/decoder';
 import {relayModuleComponent} from '../src/relayModule';
 import {initialProject,normalizeProjectNames,ProjectSchema,type Component,type Wire} from '../src/model';
 import {makeWireCurve,worldPin,worldPinDirection,worldPinWireEntry} from '../src/geometry';
@@ -23,7 +24,7 @@ describe('original four-channel relay module',()=>{
  });
  it('measures each aperture against the actual GLB housing and verifies the insertion corridor',async()=>{
   const bytes=readFileSync('public/models/relay-module-4-channel.glb');
-  const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer,'');
+  const {scene}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer,'');
   const holder=new THREE.Group();scene.position.set(-37.5,2.101717906715211,-25);holder.add(scene);holder.rotation.x=Math.PI/2;holder.updateMatrixWorld(true);
   const terminalMeshes:THREE.Mesh[]=[];holder.traverse(o=>{if(o instanceof THREE.Mesh&&(o.name.startsWith('DG-301')||o.name.startsWith('=>011'))){(o.material as THREE.Material).side=THREE.DoubleSide;terminalMeshes.push(o)}});
   for(const pin of relay.pins){const entry=worldPinWireEntry(pin,relay)!;const direction=entry.insertionDirection;const origin=entry.opening.clone().addScaledVector(direction,-1);const ray=new THREE.Raycaster(origin,direction,0,10);const hits=ray.intersectObjects(terminalMeshes,false);expect(hits[0].distance,pin.id).toBeCloseTo(8,2);expect(worldPin(pin,relay).distanceTo(entry.opening.clone().addScaledVector(direction,entry.insertionDepth))).toBeLessThan(1e-7);}

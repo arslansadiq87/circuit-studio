@@ -37,6 +37,6 @@ export function setSot23PackageVariant(component:Component,variant:Sot23Variant)
 export function normalizeSot23Package(component:Component):Component{
  if(component.modelId!==SOT23_MODEL_ID)return component;
  const variant=SOT23_VARIANTS.includes(component.sot23Package?.variant as Sot23Variant)?component.sot23Package!.variant:'SOT-23-3';
- if(component.sot23Package&&component.geometry?.modelUrl===templates[variant].geometry?.modelUrl&&component.geometry?.modelContentHash===templates[variant].geometry?.modelContentHash&&component.pins.length===templates[variant].pins.length)return component;
- return {...setSot23PackageVariant({...component,sot23Package:{variant,partNumber:component.sot23Package?.partNumber??'',referenceDesignator:component.sot23Package?.referenceDesignator??'',topMarking:component.sot23Package?.topMarking??'',pinOverrides:component.sot23Package?.pinOverrides}},variant),name:component.name||'SOT-23 Package'};
+ const normalized={...setSot23PackageVariant({...component,sot23Package:{variant,partNumber:component.sot23Package?.partNumber??'',referenceDesignator:component.sot23Package?.referenceDesignator??'',topMarking:component.sot23Package?.topMarking??'',pinOverrides:component.sot23Package?.pinOverrides}},variant),name:component.name||'SOT-23 Package'};
+ return JSON.stringify([component.dimensions,component.pins,component.geometry,component.sot23Package])===JSON.stringify([normalized.dimensions,normalized.pins,normalized.geometry,normalized.sot23Package])?component:normalized;
 }

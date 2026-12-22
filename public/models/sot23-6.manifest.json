@@ -1,0 +1,250 @@
+{
+  "author": "Mart Berghs",
+  "source": "Custom Components/sot23-package-1.snapshot.6/SOT23-6.stp",
+  "sourceSha256": "9875d540c04560897a62b769b6a8b7423851510cd01b7e6d243dacaa86a0032d",
+  "pin1MarkerBoundsMm": {
+    "min": [
+      0.25,
+      -1.2,
+      1.205
+    ],
+    "max": [
+      0.65,
+      -0.8,
+      1.205
+    ],
+    "size": [
+      0.4,
+      0.4,
+      0
+    ]
+  },
+  "component": {
+    "id": "sot23-package",
+    "modelId": "sot23-package",
+    "name": "SOT-23 Package",
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "dimensions": [
+      3.000192,
+      2.835493,
+      1.184651
+    ],
+    "pins": [
+      {
+        "id": "P1",
+        "label": "1",
+        "side": "bottom",
+        "index": 0,
+        "physicalPosition": 1,
+        "electrical": "unspecified",
+        "localPosition": [
+          -1,
+          -1.417747,
+          0.445232
+        ],
+        "cadPosition": [
+          1.417747,
+          -1,
+          0.465581
+        ],
+        "exitDirection": [
+          0,
+          -1,
+          0
+        ],
+        "notes": "Lead 1; CAD-measured contact at the outer solderable lead end. Generic electrical type; map to the selected device datasheet."
+      },
+      {
+        "id": "P2",
+        "label": "2",
+        "side": "bottom",
+        "index": 1,
+        "physicalPosition": 2,
+        "electrical": "unspecified",
+        "localPosition": [
+          0,
+          -1.417747,
+          0.445232
+        ],
+        "cadPosition": [
+          1.417747,
+          0,
+          0.465581
+        ],
+        "exitDirection": [
+          0,
+          -1,
+          0
+        ],
+        "notes": "Lead 2; CAD-measured contact at the outer solderable lead end. Generic electrical type; map to the selected device datasheet."
+      },
+      {
+        "id": "P3",
+        "label": "3",
+        "side": "bottom",
+        "index": 2,
+        "physicalPosition": 3,
+        "electrical": "unspecified",
+        "localPosition": [
+          1,
+          -1.417747,
+          0.445232
+        ],
+        "cadPosition": [
+          1.417747,
+          1,
+          0.465581
+        ],
+        "exitDirection": [
+          0,
+          -1,
+          0
+        ],
+        "notes": "Lead 3; CAD-measured contact at the outer solderable lead end. Generic electrical type; map to the selected device datasheet."
+      },
+      {
+        "id": "P4",
+        "label": "4",
+        "side": "top",
+        "index": 3,
+        "physicalPosition": 4,
+        "electrical": "unspecified",
+        "localPosition": [
+          1,
+          1.417747,
+          0.445232
+        ],
+        "cadPosition": [
+          -1.417747,
+          1,
+          0.465581
+        ],
+        "exitDirection": [
+          0,
+          1,
+          0
+        ],
+        "notes": "Lead 4; CAD-measured contact at the outer solderable lead end. Generic electrical type; map to the selected device datasheet."
+      },
+      {
+        "id": "P5",
+        "label": "5",
+        "side": "top",
+        "index": 4,
+        "physicalPosition": 5,
+        "electrical": "unspecified",
+        "localPosition": [
+          0,
+          1.417747,
+          0.445232
+        ],
+        "cadPosition": [
+          -1.417747,
+          0,
+          0.465581
+        ],
+        "exitDirection": [
+          0,
+          1,
+          0
+        ],
+        "notes": "Lead 5; CAD-measured contact at the outer solderable lead end. Generic electrical type; map to the selected device datasheet."
+      },
+      {
+        "id": "P6",
+        "label": "6",
+        "side": "top",
+        "index": 5,
+        "physicalPosition": 6,
+        "electrical": "unspecified",
+        "localPosition": [
+          -1,
+          1.417747,
+          0.445232
+        ],
+        "cadPosition": [
+          -1.417747,
+          -1,
+          0.465581
+        ],
+        "exitDirection": [
+          0,
+          1,
+          0
+        ],
+        "notes": "Lead 6; CAD-measured contact at the outer solderable lead end. Generic electrical type; map to the selected device datasheet."
+      }
+    ],
+    "sot23Package": {
+      "variant": "SOT-23-6",
+      "partNumber": "",
+      "referenceDesignator": "",
+      "topMarking": ""
+    },
+    "geometry": {
+      "kind": "model",
+      "quality": "detailed",
+      "modelFormat": "glb",
+      "modelAssetId": "sot23-6-cad",
+      "modelUrl": "/models/sot23-6.glb",
+      "modelContentHash": "0138249f6a0fa2a3287373613ea7074bc1d1c7a6c833704be3be38158d7e2034",
+      "modelCenter": [
+        0,
+        0,
+        0.612676
+      ],
+      "modelOrientation": [
+        0,
+        0,
+        -1.5707963267948966
+      ],
+      "origin": [
+        0,
+        0,
+        -0.592326
+      ],
+      "calibrated": true,
+      "geometryVerified": true,
+      "pinPositionsVerified": true,
+      "electricalMappingVerified": false,
+      "pinToleranceMm": 0.015,
+      "pinMappingVersion": 1,
+      "modelSource": "Imported STEP CAD",
+      "sourceFilename": "SOT23-6.stp",
+      "sourceSha256": "9875d540c04560897a62b769b6a8b7423851510cd01b7e6d243dacaa86a0032d",
+      "meshCount": 2,
+      "triangleCount": 44230,
+      "materialCount": 3,
+      "category": "Semiconductors / IC Packages"
+    }
+  },
+  "glbBytes": 179120,
+  "glbSha256": "0138249f6a0fa2a3287373613ea7074bc1d1c7a6c833704be3be38158d7e2034",
+  "sourceBoundsMm": {
+    "min": [
+      -1.417747,
+      -1.500096,
+      0.020349
+    ],
+    "max": [
+      1.417747,
+      1.500096,
+      1.205
+    ],
+    "size": [
+      2.835493,
+      3.000192,
+      1.184651
+    ]
+  },
+  "sourcePermission": "GrabCAD public redistribution permission not verified; retain generated assets locally until permission is obtained."
+}

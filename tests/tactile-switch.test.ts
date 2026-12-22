@@ -71,12 +71,12 @@ describe('Tacticle Switch',()=>{
   const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder});
   for(const height of TACTILE_SWITCH_HEIGHTS){
    const doc=await io.read(`public/models/tactile-switch-6mm-smt-h${height.toFixed(1)}.glb`);
-   expect(doc.getRoot().listMeshes()).toHaveLength(7);
+   expect(doc.getRoot().listMeshes()).toHaveLength(3);
    const materials=doc.getRoot().listMaterials();
-   expect(materials.map(material=>material.getName())).toEqual(['Black housing and actuator','Brushed silver cover and terminals']);
+   expect(materials.map(material=>material.getName())).toEqual(['Matte black polymer','Tin plated steel']);
    expect(materials[0].getBaseColorFactor()[0]).toBeLessThan(.015);
    expect(materials[1].getBaseColorFactor()[0]).toBeGreaterThan(.5);
-   expect(materials[1].getMetallicFactor()).toBeGreaterThan(.6);
+   expect(materials[1].getMetallicFactor()).toBeGreaterThan(.7);
    const bounds=getBounds(doc.getRoot().listScenes()[0]);
    expect(bounds.min[0]).toBeCloseTo(-4,2);expect(bounds.max[0]).toBeCloseTo(4,2);
    expect(bounds.min[1]).toBeCloseTo(-3,2);expect(bounds.max[1]).toBeCloseTo(3,2);

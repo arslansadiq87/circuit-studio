@@ -3,10 +3,10 @@
 export const SCREW_TERMINAL_MODEL_ID='screw-terminal-block';
 export const SCREW_TERMINAL_PITCH_MM=3.5;
 export const SCREW_TERMINAL_MAX_PINS=20;
-export const SCREW_TERMINAL_MODEL_URL='/models/screw-terminal-3.5mm-unit.glb';
+export const SCREW_TERMINAL_MODEL_URL='/models/screw-terminal-3.5mm-unit.glb?v=meshopt-3';
 export type ScrewTerminalConfig={pinCount:number;referenceDesignator:string;housingColor:string;showTerminalLabels:boolean;pinOverrides?:Record<string,{label:string;electrical?:string}>};
 
-const cadEnvelope:Component={id:SCREW_TERMINAL_MODEL_ID,modelId:SCREW_TERMINAL_MODEL_ID,name:'Screw Terminal Block',position:[0,0,0],rotation:[0,0,0],dimensions:[3.5,6.8,11.89],screwTerminal:{pinCount:1,referenceDesignator:'',housingColor:'#49a954',showTerminalLabels:true},pins:[],geometry:{kind:'model',quality:'detailed',modelFormat:'glb',modelUrl:SCREW_TERMINAL_MODEL_URL,modelCenter:[0,0,0],modelSource:'User-supplied 2445P terminal block STEP, converted to one reusable CAD terminal cell',sourceFilename:'2445P Screw Terminal Block- 2 Pin, 3.5mm Pitch.STEP',sourceSha256:'68ce160b39a2941e481b6fc3b8bee2b77a2616aad049865c88a837b41a266c27',modelContentHash:'b7de55f87807f97a078a5262654d3af2e6ac08110ac2bc77a432e214b2825a90',calibrated:true,geometryVerified:true,pinPositionsVerified:true,electricalMappingVerified:false,pinToleranceMm:.02,category:'Connectors'}};
+const cadEnvelope:Component={id:SCREW_TERMINAL_MODEL_ID,modelId:SCREW_TERMINAL_MODEL_ID,name:'Screw Terminal Block',position:[0,0,0],rotation:[0,0,0],dimensions:[3.5,6.8,11.89],screwTerminal:{pinCount:1,referenceDesignator:'',housingColor:'#49a954',showTerminalLabels:true},pins:[],geometry:{kind:'model',quality:'detailed',modelFormat:'glb',modelUrl:SCREW_TERMINAL_MODEL_URL,modelCenter:[0,0,0],modelSource:'User-supplied 2445P terminal block STEP, converted to one reusable CAD terminal cell',sourceFilename:'2445P Screw Terminal Block- 2 Pin, 3.5mm Pitch.STEP',sourceSha256:'68ce160b39a2941e481b6fc3b8bee2b77a2616aad049865c88a837b41a266c27',modelContentHash:'5c089bcc6e606ed31464c30c8c00f79fb67bbdf969379a67ecd4e63a9d4f156a',calibrated:true,geometryVerified:true,pinPositionsVerified:true,electricalMappingVerified:false,pinToleranceMm:.02,category:'Connectors'}};
 
 function terminalPins(index:number,overrides:Record<string,{label:string;electrical?:string}>={}):Pin[]{
  const n=index+1,x=index*SCREW_TERMINAL_PITCH_MM,localNet=`terminal-${n}`,label=overrides[`T${n}_FRONT`]?.label??String(n),electrical=overrides[`T${n}_FRONT`]?.electrical??'unspecified';
@@ -32,7 +32,7 @@ export function normalizeScrewTerminal(component:Component):Component{
  if(component.modelId!==SCREW_TERMINAL_MODEL_ID)return component;
  const count=Math.max(1,Math.min(SCREW_TERMINAL_MAX_PINS,Math.trunc(component.screwTerminal?.pinCount??(Math.floor(component.pins.length/2)||2))));
  const target=resizeScrewTerminal({...makeScrewTerminalComponent(component.id,count),...component,screwTerminal:{...makeScrewTerminalComponent(component.id,count).screwTerminal!,...component.screwTerminal,pinCount:count}},count);
- return JSON.stringify([target.screwTerminal,target.pins,target.dimensions])===JSON.stringify([component.screwTerminal,component.pins,component.dimensions])?component:target;
+ const refreshed={...target,geometry:structuredClone(cadEnvelope.geometry)};return JSON.stringify([refreshed.screwTerminal,refreshed.pins,refreshed.dimensions,refreshed.geometry])===JSON.stringify([component.screwTerminal,component.pins,component.dimensions,component.geometry])?component:refreshed;
 }
 export function logicalTerminalPinId(pin:Pin){return pin.id.endsWith('_BOTTOM')?pin.id.replace('_BOTTOM','_FRONT'):pin.id;}
 export function screwTerminalElectricalCount(component:Component){return component.modelId===SCREW_TERMINAL_MODEL_ID?component.screwTerminal?.pinCount??Math.floor(component.pins.length/2):component.pins.length;}

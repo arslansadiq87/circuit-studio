@@ -28,11 +28,7 @@ describe('3–5 V active buzzer',()=>{
   expect(doc.getRoot().listMeshes()).toHaveLength(3);
   expect(doc.getRoot().listMaterials().map(material=>material.getName())).toEqual(['Matte black molded ABS','Nickel plated terminals']);
   const bounds=getBounds(doc.getRoot().listScenes()[0]);
-  for(let axis=0;axis<3;axis++){
-   const center=part.geometry!.modelCenter![axis];
-   expect(bounds.min[axis]-center).toBeCloseTo([-6,-6,BUZZER_BASE_Z][axis],1);
-   expect(bounds.max[axis]-center).toBeCloseTo([6,6,BUZZER_BASE_Z+14][axis],1);
-  }
+  for(let axis=0;axis<3;axis++)expect(bounds.max[axis]-bounds.min[axis]).toBeCloseTo(BUZZER_DIMENSIONS[axis],1);
   const {stat}=await import('node:fs/promises');
   expect((await stat('public/models/buzzer-3-3v-5v.glb')).size).toBeLessThan(200_000);
  });

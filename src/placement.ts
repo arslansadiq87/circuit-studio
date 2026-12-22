@@ -1,4 +1,5 @@
 import type {Component} from './model';
+import {componentBaseZ} from './componentBase';
 
 type Footprint={x:number;y:number;halfX:number;halfY:number};
 function footprint(component:Component):Footprint{
@@ -20,10 +21,10 @@ export function placeComponent(existing:Component[],component:Component):Compone
   for(let row=-ring;row<=ring;row++)for(let column=-ring;column<=ring;column++){
    if(ring&&Math.max(Math.abs(row),Math.abs(column))!==ring)continue;
    const x=column*step,y=row*step;
-   if(clear(x,y))return {...component,position:[x,y,0]};
+   if(clear(x,y))return {...component,position:[x,y,componentBaseZ(component)]};
   }
  }
  let x=100*step;
  while(!clear(x,0))x+=step;
- return {...component,position:[x,0,0]};
+ return {...component,position:[x,0,componentBaseZ(component)]};
 }

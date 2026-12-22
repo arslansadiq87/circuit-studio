@@ -2,6 +2,11 @@ import 'fake-indexeddb/auto';
 
 import {beforeEach,describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {NodeIO} from '@gltf-transform/core';
+import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
+import {getBounds} from '@gltf-transform/functions';
+import {MeshoptDecoder} from 'meshoptimizer';
 
 import {initialProject,normalizeProjectNames,ProjectSchema,type Component,type Wire} from '../src/model';
 
@@ -77,14 +82,22 @@ describe('configurable CAD screw terminal block',()=>{
 
  it('exports one reusable CAD terminal unit instead of prebuilding one full GLB per pin count',()=>{
 
-  const component=makeScrewTerminalComponent('j1',20);expect(component.geometry?.modelUrl).toBe('/models/screw-terminal-3.5mm-unit.glb');expect(component.geometry?.modelUrl).not.toContain('20');expect(component.geometry?.calibrated).toBe(true);expect(component.geometry?.pinPositionsVerified).toBe(true);expect(component.modelId).toBe(SCREW_TERMINAL_MODEL_ID);
+  const component=makeScrewTerminalComponent('j1',20);expect(component.geometry?.modelUrl).toBe('/models/screw-terminal-3.5mm-unit.glb?v=meshopt-3');expect(component.geometry?.modelUrl).not.toContain('20');expect(component.geometry?.calibrated).toBe(true);expect(component.geometry?.pinPositionsVerified).toBe(true);expect(component.modelId).toBe(SCREW_TERMINAL_MODEL_ID);
 
  });
 
- it('ships a valid CAD-derived GLB containing one reusable housing and original metal assemblies',()=>{
-  const bytes=readFileSync(new URL('../public/models/screw-terminal-3.5mm-unit.glb',import.meta.url));expect(bytes.toString('ascii',0,4)).toBe('glTF');expect(bytes.readUInt32LE(4)).toBe(2);expect(bytes.readUInt32LE(8)).toBe(bytes.length);const jsonLength=bytes.readUInt32LE(12),document=JSON.parse(bytes.toString('utf8',20,20+jsonLength)),binaryStart=20+jsonLength+8;expect(document.nodes.map((node:{name:string})=>node.name)).toEqual(['HOUSING','METAL_1','METAL_2']);expect(document.materials[0].name).toBe('Green terminal housing');expect(document.materials[1].name).toBe('Tin plated terminal metal');
-  const housing=document.materials[0];expect(housing.alphaMode).toBe('OPAQUE');expect(housing.pbrMetallicRoughness).toMatchObject({baseColorFactor:[expect.any(Number),expect.any(Number),expect.any(Number),1],metallicFactor:0,roughnessFactor:.72});expect(document.extensionsUsed??[]).not.toContain('KHR_materials_transmission');
-  for(const mesh of document.meshes){const primitive=mesh.primitives[0],position=document.accessors[primitive.attributes.POSITION],index=document.accessors[primitive.indices],positionView=document.bufferViews[position.bufferView],indexView=document.bufferViews[index.bufferView],positions=Array.from({length:position.count},(_,i)=>[0,1,2].map(axis=>bytes.readFloatLE(binaryStart+(positionView.byteOffset??0)+(position.byteOffset??0)+(i*3+axis)*4))),indices=Array.from({length:index.count},(_,i)=>bytes.readUInt32LE(binaryStart+(indexView.byteOffset??0)+(index.byteOffset??0)+i*4));let signedVolume=0;for(let i=0;i<indices.length;i+=3){const a=positions[indices[i]],b=positions[indices[i+1]],c=positions[indices[i+2]];signedVolume+=(a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]))/6}expect(signedVolume,`${mesh.name} mesh must have outward winding`).toBeGreaterThan(0)}
+ it('ships a valid optimized binary GLB containing one reusable housing and contact assemblies',async()=>{
+  const path=new URL('../public/models/screw-terminal-3.5mm-unit.glb',import.meta.url),bytes=readFileSync(path);
+  expect(bytes.toString('ascii',0,4)).toBe('glTF');expect(bytes.readUInt32LE(4)).toBe(2);expect(bytes.readUInt32LE(8)).toBe(bytes.length);
+  await MeshoptDecoder.ready;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder}),document=await io.read(fileURLToPath(path));
+  expect(document.getRoot().listNodes().filter(node=>node.getMesh()).map(node=>node.getName())).toEqual(['HOUSING','METAL_1','METAL_2']);
+  expect(document.getRoot().listMaterials().map(material=>material.getName())).toEqual(['Green terminal housing','Tin plated terminal metal']);
+  const bounds=getBounds(document.getRoot().listScenes()[0]);expect(bounds.max.map((value,index)=>Number((value-bounds.min[index]).toFixed(2)))).toEqual([3.5,6.8,11.89]);
+  for(const mesh of document.getRoot().listMeshes())for(const primitive of mesh.listPrimitives()){
+   const positions=primitive.getAttribute('POSITION').getArray() as Float32Array,indices=primitive.getIndices()?.getArray() as Uint32Array;let signedVolume=0;
+   for(let i=0;i<indices.length;i+=3){const a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3;signedVolume+=(positions[a]*(positions[b+1]*positions[c+2]-positions[b+2]*positions[c+1])+positions[a+1]*(positions[b+2]*positions[c]-positions[b]*positions[c+2])+positions[a+2]*(positions[b]*positions[c+1]-positions[b+1]*positions[c]))/6}
+   expect(signedVolume,`${mesh.getName()} mesh must have outward winding`).toBeGreaterThan(0);
+  }
  });
 
  it('detects a power-to-ground short bridged through one terminal?s front and bottom contacts',()=>{

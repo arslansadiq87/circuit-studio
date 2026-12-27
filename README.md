@@ -26,6 +26,9 @@ Version 0.2.0 expands the bundled component library with configurable SOT-23 pac
 
 See [CHANGELOG.md](CHANGELOG.md) for release details. Bundled CAD assets retain their source attribution and asset notices; redistribution permission has been confirmed by the project owner for the assets included in this release. Source files that have no license metadata are not assigned an invented license.
 
+<a href="https://techpandalabs.com/software/circuit-studio/">Visit Circuit Studio 3D</a>
+
+
 ## Run the editor
 
 ```bash
